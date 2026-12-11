@@ -1,0 +1,349 @@
+body{
+margin: 0px 0px 0px 0px;
+padding:0;
+background: #896D70;
+background-attachment: fixed;
+letter-spacing: 1px;
+} 
+
+#pagewidth{
+width:980x;
+background-color: #fff;
+border-left: 4px solid #333;
+border-right: 4px solid #333;
+border-top: 4px solid #333;
+text-align:left;
+/*margin-bottom: 10px;*/
+margin-top:5px;
+margin-left:auto;
+margin-right:auto;
+font-family: Arial, Lucida Grande, Verdana, Helvetica, sans-serif; /* Lucida Grande for the Macs, Tahoma for the PCs */
+font-size: 13px;
+line-height: 1.6em;
+color: #000;
+}
+
+#header{
+/*position: relative;*/
+height: 103px;
+width: 100%;
+background-color: #fff;
+background: url(images/banner2.jpg) no-repeat 0% 0%;
+}
+
+.title {
+height:74px;
+margin-top:0px;
+padding: 0px 0 0 1px;
+/*color: #fff;*/
+font-size: 26px;
+font-weight: bold;
+letter-spacing: 1px;
+}
+
+#leftcol{
+border-left:4px solid #333;
+width:180px;
+float:left;
+height:500px;
+position:relative;
+background-color:#fff;
+/*margin-left:15px;
+margin-right:auto;*/
+}
+
+/* NAVIGATION LEFT */
+
+#menu1 {
+width: 180px;
+float: left;
+}
+
+#menu1title {
+margin: 0;
+background:#813134;
+/*background-image: url(images/bg_green.gif);*/
+width: 180px;
+height: 18px;
+color: #fff;
+font-size: 14px;
+font-weight: bold;
+/*text-transform: uppercase;*/
+letter-spacing: 1px;
+line-height: normal;
+}
+
+#menu1 ul {
+list-style: none;
+margin: 0;
+padding: 0;
+}
+
+#menu1 li a:link, #menu1 li a:visited {
+width: 164px;
+\width: 190px;
+w\idth: 164px;
+display: block;
+color: #000;
+margin-left: 0px;
+padding: 5px 0 0 16px;
+font-weight: bold;
+outline: none;
+background: url(images/bg_nav.gif) repeat-y;
+text-align:left;
+}
+
+#menu1 li a:hover {
+color: #000;
+padding: 5px 0 0 26px;
+text-decoration: none;
+background: #fff url(images/bg_nav_over.gif);
+background-repeat: no-repeat;
+}
+
+/* BEGIN SUBLINKS */
+
+#menu1 ul ul li {margin: 0;padding: 0;}
+
+#menu1 ul ul a:link,#menu1 ul ul a:visited
+{
+display: block;
+padding: 5px 0 0 40px;
+width: 150px;
+color: #cc0000;
+text-decoration: underline;
+font-size: 11px;
+}
+
+#menu1 ul ul a:hover
+{
+background-image: none;
+color: #eb9999;
+text-decoration: none;
+background: url(images/bg_nav.gif) repeat-y;
+}
+
+/* END SUBLINKS */
+
+/* NAVIGATION TOP */
+
+#menu2 {
+margin-top:5px;
+float:right;
+width:100%;
+font-size:93%;
+line-height:normal;
+/*background:#FFFFFF;*/
+
+/*border-right:4px solid #333; 
+border-left:4px solid #333;
+border-bottom: 1px solid #598C01;*/
+}
+
+#menu2 ul {
+margin:0;
+padding:0px 0 10px 0px;
+list-style:none;
+}
+
+#menu2 li {
+display:inline;
+margin:0;
+padding:0;
+}
+
+#menu2 a {
+float:right;
+background:url("images/tab_left.gif") no-repeat left top;
+margin:0;
+padding:0 0 0 4px;
+text-decoration:none;
+width: 100px;
+}
+
+#menu2 a span {
+float:right;
+display:block;
+background:url("images/tab_right.gif") no-repeat right top;
+padding:5px 8px 4px 6px;
+color:#fff;
+text-align: center;
+}
+
+/* Commented Backslash Hack hides rule from IE5-Mac \*/
+#menu2 a span {float:none;}
+/* End IE5-Mac hack */
+#menu2 a:hover span {
+color:#FFF;
+}
+
+#menu2 a:hover {
+background-position:0% -42px;
+}
+
+#menu2 a:hover span {
+background-position:100% -42px;
+}
+
+#menu2 #current a {
+background-position:0% -42px;
+}
+#menu2 #current a span {
+background-position:100% -42px;
+}
+
+a {
+color: #235000;
+text-decoration: underline;
+font-weight: bold;
+outline: none;
+}
+
+a:hover {
+color: #9EC630;
+text-decoration: none;
+}
+
+#list
+{
+margin-left: 20px;
+padding-left: 0;
+list-style: none;
+}
+
+#list li
+{
+position: relative;
+padding-left: 16px;
+background-image: url(images/list.gif);
+background-repeat: no-repeat;
+background-position: 0 .5em;
+}
+
+.borders {
+border: 1px solid #000000;
+}
+
+#twocols{
+width:770px;
+float:right;
+position:relative;
+height: 100%;
+}
+
+#rightcol{
+width:190px;
+float:right;
+position:relative;
+background-color:#fff;
+font-size: 11px;
+line-height: 1.4em;
+height: 100%;
+}
+
+/*----------Begin Newsbox----------*/
+
+fieldset {
+border: 1px solid #000;
+padding: 6px;
+margin-top: 6px;
+}
+
+legend {
+color: #000;
+font-weight: normal;
+letter-spacing: 1px;
+font-size: 14px;
+text-transform: uppercase;
+}
+
+/*----------End Newsbox----------*/
+
+#maincol{
+background-color: #fff;
+margin-right:4px solid #333;
+/*float:right;*/
+padding:5px;
+/*width:820px;*/
+width:auto;
+height:auto;
+}
+
+#mainco2{
+background-color: #fff;
+margin-right:4px solid #333;
+/*float:right;*/
+padding:5px;
+/*width:820px;*/
+width:auto;
+height:auto;
+border-left: 4px solid #333;
+border-right: 4px solid #333;
+border-top: 4px solid #333;
+}
+
+
+h1,h3 {
+margin: 0 20px 5px 20px;
+font-size: 22px;
+font-weight: normal;
+letter-spacing: 3px;
+line-height: normal;
+}
+
+h2 {
+background : url(images/lrline.gif) no-repeat bottom left;
+height : 20px;
+padding : 2;
+margin : 5px 0 5px 0;
+font-weight:bold;
+font : 0.9em verdana, Arial, Sans-Serif;
+}
+
+h4 {
+margin: 10px 0 0 0;
+padding: 4px 0 4px 6px;
+font-size: 14px;
+font-weight: normal;
+color: #000;
+letter-spacing: 2px;
+line-height: normal;
+background: #DCF4C2 url(images/arrow.gif) no-repeat;
+background-position: right;
+}
+
+#text{
+padding: 0 20px 20px 20px;
+}
+
+#footer {
+padding: 80px 0 50px 0;
+clear: both;
+text-align: center;
+font-size:10px;
+color:#666666;
+}
+
+.clearfix:after {
+content: ".";
+display: block;
+height: 0;
+clear: both;
+visibility: hidden;
+}
+
+.clearfix{display: inline-table;}
+
+/* Hides from IE-mac \*/
+* html .clearfix{height: 1%;}
+.clearfix{display: block;}
+/* End hide from IE-mac */
+
+.fila_titulo{
+background:#515760;
+border-color:#FFFFFF;
+color:#FFFFFF;
+font-family:Verdana, Arial, Helvetica, sans-serif;
+font-size:12px;
+}
+
