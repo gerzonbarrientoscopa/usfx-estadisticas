@@ -14,7 +14,7 @@ WORKDIR /var/www/html/yii2
 
 RUN set -eux; \
     apt-get update; \
-    apt-get install -y --no-install-recommends ca-certificates curl unixodbc-dev libgssapi-krb5-2 $PHPIZE_DEPS; \
+    apt-get install -y --no-install-recommends ca-certificates curl git unixodbc-dev libgssapi-krb5-2 $PHPIZE_DEPS; \
     curl -fsSLO https://packages.microsoft.com/config/debian/12/packages-microsoft-prod.deb; \
     dpkg -i packages-microsoft-prod.deb; \
     rm packages-microsoft-prod.deb; \
@@ -24,9 +24,11 @@ RUN set -eux; \
         exit 1; \
     fi; \
     ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18; \
-    pecl install pdo_sqlsrv-5.14.0; \
+    curl -fsSL https://github.com/php/pie/releases/latest/download/pie.phar -o /usr/local/bin/pie; \
+    chmod 0755 /usr/local/bin/pie; \
+    pie install --with-php-config=/usr/local/bin/php-config microsoft/pdo_sqlsrv:5.14.0; \
     docker-php-ext-enable pdo_sqlsrv; \
-    apt-get purge -y --auto-remove $PHPIZE_DEPS; \
+    apt-get purge -y --auto-remove $PHPIZE_DEPS git; \
     rm -rf /var/lib/apt/lists/*
 
 COPY yii2/composer.json yii2/composer.lock ./
