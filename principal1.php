@@ -13,7 +13,7 @@ session_start();
 	<div class="title">
     <img src="images/titulo.gif" width="634" height="70">    </div>
    <?
-   if($_SESSION['valido']=='valido'){
+   if(isset($_SESSION['valido']) && $_SESSION['valido']=='valido'){
    ?> 
 <div id="menu2">
 <ul>
