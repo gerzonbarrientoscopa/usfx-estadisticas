@@ -3,6 +3,10 @@
 $host = getenv('SQLSERVER_ACADEMICA_HOST');
 $username = getenv('SQLSERVER_ACADEMICA_USER');
 $password = getenv('SQLSERVER_ACADEMICA_PASSWORD');
+$trustServerCertificate = filter_var(
+    getenv('SQLSERVER_TRUST_SERVER_CERTIFICATE') ?: 'no',
+    FILTER_VALIDATE_BOOLEAN,
+) ? 'yes' : 'no';
 
 if (is_string($host) && preg_match('/[;\r\n]/', $host)) {
     throw new \yii\base\InvalidConfigException('SQLSERVER_ACADEMICA_HOST contains invalid characters.');
@@ -11,7 +15,7 @@ if (is_string($host) && preg_match('/[;\r\n]/', $host)) {
 return [
     'class' => \yii\db\Connection::class,
     'dsn' => is_string($host) && $host !== ''
-        ? 'sqlsrv:Server=' . $host . ';Database=Academica;Encrypt=yes;TrustServerCertificate=no;LoginTimeout=5'
+        ? 'sqlsrv:Server=' . $host . ';Database=Academica;Encrypt=yes;TrustServerCertificate=' . $trustServerCertificate . ';LoginTimeout=5'
         : null,
     'username' => is_string($username) ? $username : null,
     'password' => is_string($password) ? $password : null,

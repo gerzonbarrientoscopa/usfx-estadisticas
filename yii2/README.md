@@ -41,7 +41,10 @@ elimina y establece correctamente `X-Forwarded-Proto`.
 de protocolos y cifrados TLS antiguos. Esto reduce la seguridad de todas las
 conexiones OpenSSL del contenedor, no solo de SQL Server. Úsalo únicamente
 mientras sea necesario y retíralo después de actualizar SQL Server y confiar en
-su certificado TLS. La conexión PDO sigue validando el certificado del servidor.
+su certificado TLS. La conexión PDO valida el certificado del servidor por
+defecto (`SQLSERVER_TRUST_SERVER_CERTIFICATE=no`); solo si SQL Server 2012 usa
+un certificado autofirmado temporalmente, establece
+`SQLSERVER_TRUST_SERVER_CERTIFICATE=yes` en `.env`.
 
 El inicio institucional conserva el callback `/validar.php?cu=...&nu=...&hu=...`.
 El parámetro `hu` mantiene el formato heredado de segundos desde medianoche y
