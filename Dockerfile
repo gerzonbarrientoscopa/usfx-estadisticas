@@ -14,7 +14,7 @@ WORKDIR /var/www/html/yii2
 
 RUN set -eux; \
     apt-get update; \
-    apt-get install -y --no-install-recommends ca-certificates curl git unixodbc-dev libgssapi-krb5-2 $PHPIZE_DEPS; \
+    apt-get install -y --no-install-recommends ca-certificates curl git unzip unixodbc-dev libgssapi-krb5-2 $PHPIZE_DEPS; \
     curl -fsSLO https://packages.microsoft.com/config/debian/12/packages-microsoft-prod.deb; \
     dpkg -i packages-microsoft-prod.deb; \
     rm packages-microsoft-prod.deb; \
