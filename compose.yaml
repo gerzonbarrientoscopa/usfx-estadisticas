@@ -15,12 +15,16 @@ services:
       CANONICAL_HOST: ${CANONICAL_HOST:-}
       SESSION_SECRET: ${SESSION_SECRET:?Configura SESSION_SECRET en el archivo .env}
       TRUST_PROXY: ${TRUST_PROXY:-0}
+      # Compatibilidad temporal con SQL Server 2012 antiguo; reduce la seguridad TLS.
+      OPENSSL_CONF: /etc/ssl/openssl-legacy.cnf
       SQLSERVER_ACADEMICA_HOST: ${SQLSERVER_ACADEMICA_HOST:-}
       SQLSERVER_ACADEMICA_USER: ${SQLSERVER_ACADEMICA_USER:-}
       SQLSERVER_ACADEMICA_PASSWORD: ${SQLSERVER_ACADEMICA_PASSWORD:-}
       SQLSERVER_ESTADISTICAS_HOST: ${SQLSERVER_ESTADISTICAS_HOST:-}
       SQLSERVER_ESTADISTICAS_USER: ${SQLSERVER_ESTADISTICAS_USER:-}
       SQLSERVER_ESTADISTICAS_PASSWORD: ${SQLSERVER_ESTADISTICAS_PASSWORD:-}
+    volumes:
+      - ./openssl.cnf:/etc/ssl/openssl-legacy.cnf:ro
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true

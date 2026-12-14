@@ -1,0 +1,14 @@
+# Compatibilidad temporal con servidores TLS heredados.
+# Reduce la seguridad de todas las conexiones OpenSSL dentro del contenedor.
+# Retirar cuando SQL Server soporte TLS 1.2 con un certificado confiable.
+openssl_conf = openssl_init
+
+[openssl_init]
+ssl_conf = ssl_sect
+
+[ssl_sect]
+system_default = system_default_sect
+
+[system_default_sect]
+MinProtocol = TLSv1
+CipherString = DEFAULT@SECLEVEL=0

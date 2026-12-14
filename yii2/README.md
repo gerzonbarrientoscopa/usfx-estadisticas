@@ -35,6 +35,14 @@ En producción, establece `FORCE_HTTPS=true` y `COOKIE_SECURE=true`; configura
 `CANONICAL_HOST` con el dominio público y `TRUST_PROXY=1` solo si el proxy
 elimina y establece correctamente `X-Forwarded-Proto`.
 
+## Compatibilidad temporal con SQL Server 2012
+
+`compose.yaml` carga `openssl.cnf` mediante `OPENSSL_CONF` para permitir el uso
+de protocolos y cifrados TLS antiguos. Esto reduce la seguridad de todas las
+conexiones OpenSSL del contenedor, no solo de SQL Server. Úsalo únicamente
+mientras sea necesario y retíralo después de actualizar SQL Server y confiar en
+su certificado TLS. La conexión PDO sigue validando el certificado del servidor.
+
 El inicio institucional conserva el callback `/validar.php?cu=...&nu=...&hu=...`.
 El parámetro `hu` mantiene el formato heredado de segundos desde medianoche y
 vence en 60 segundos. `cu` se consulta con parámetros enlazados. El nivel `nu`
