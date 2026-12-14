@@ -1,0 +1,29 @@
+{
+    "name": "usfx/estadisticas-yii2",
+    "description": "Portal de Estadísticas Universitarias en Yii2",
+    "type": "project",
+    "license": "BSD-3-Clause",
+    "minimum-stability": "stable",
+    "require": {
+        "php": ">=8.4",
+        "yiisoft/yii2": "~2.0.54"
+    },
+    "config": {
+        "allow-plugins": {
+            "yiisoft/yii2-composer": true
+        },
+        "process-timeout": 1800,
+        "fxp-asset": {
+            "enabled": false
+        }
+    },
+    "scripts": {
+        "tests": "php tests/run-security-tests.php"
+    },
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://asset-packagist.org"
+        }
+    ]
+}

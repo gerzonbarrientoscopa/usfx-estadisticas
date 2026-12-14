@@ -3,6 +3,24 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        ACCEPT_ODBC_EULA: ${ACCEPT_ODBC_EULA:-N}
     ports:
       - "8080:80"
+    environment:
+      APP_ENV: ${APP_ENV:-prod}
+      APP_TIMEZONE: ${APP_TIMEZONE:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      FORCE_HTTPS: ${FORCE_HTTPS:-true}
+      CANONICAL_HOST: ${CANONICAL_HOST:-}
+      SESSION_SECRET: ${SESSION_SECRET:?Configura SESSION_SECRET en el archivo .env}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      SQLSERVER_ACADEMICA_HOST: ${SQLSERVER_ACADEMICA_HOST:-}
+      SQLSERVER_ACADEMICA_USER: ${SQLSERVER_ACADEMICA_USER:-}
+      SQLSERVER_ACADEMICA_PASSWORD: ${SQLSERVER_ACADEMICA_PASSWORD:-}
+      SQLSERVER_ESTADISTICAS_HOST: ${SQLSERVER_ESTADISTICAS_HOST:-}
+      SQLSERVER_ESTADISTICAS_USER: ${SQLSERVER_ESTADISTICAS_USER:-}
+      SQLSERVER_ESTADISTICAS_PASSWORD: ${SQLSERVER_ESTADISTICAS_PASSWORD:-}
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true

@@ -8,3 +8,11 @@ replit.md
 .config/
 .cache/
 .breakpoints/
+.env
+.env.*
+!.env.example
+yii2/vendor/
+yii2/runtime/
+yii2/web/assets/*
+!yii2/web/assets/.gitkeep
+**/tests/_output/

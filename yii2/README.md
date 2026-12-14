@@ -1,0 +1,57 @@
+# Portal de Estadísticas Universitarias
+
+La nueva aplicación usa Yii2 y PHP 8.4. El directorio `web/` es el único
+document root de la aplicación; el PHP legado permanece fuera de ese directorio
+y no se ejecuta desde Apache.
+
+## Ejecución en Replit
+
+Configura `SESSION_SECRET` en Secrets. Para iniciar el servidor de desarrollo:
+
+```sh
+APP_ENV=dev php -S 0.0.0.0:5000 -t yii2/web yii2/router.php
+```
+
+Para autenticar y consultar informes, configura también las variables
+`SQLSERVER_ACADEMICA_HOST`, `SQLSERVER_ACADEMICA_USER`,
+`SQLSERVER_ACADEMICA_PASSWORD`, `SQLSERVER_ESTADISTICAS_HOST`,
+`SQLSERVER_ESTADISTICAS_USER` y `SQLSERVER_ESTADISTICAS_PASSWORD`.
+Puedes incluir el puerto en el host con el formato `servidor,1433`.
+
+## Ejecución con Docker Compose
+
+1. Copia `.env.example` a `.env`.
+2. Genera un valor privado para `SESSION_SECRET` con
+   `openssl rand -hex 32` y configura las variables de ambas bases.
+3. Lee y acepta la licencia de Microsoft ODBC Driver 18. Solo entonces cambia
+   `ACCEPT_ODBC_EULA=Y` en `.env`.
+4. Ejecuta `docker compose up --build`.
+5. Abre `http://localhost:8080` (el `.env.example` desactiva la redirección
+   HTTPS para este uso local).
+
+Compose usa PHP 8.4, Apache, el controlador oficial PDO_SQLSRV y ODBC Driver 18.
+En HTTP local, establece `COOKIE_SECURE=false` y `FORCE_HTTPS=false` en `.env`.
+En producción, establece `FORCE_HTTPS=true` y `COOKIE_SECURE=true`; configura
+`CANONICAL_HOST` con el dominio público y `TRUST_PROXY=1` solo si el proxy
+elimina y establece correctamente `X-Forwarded-Proto`.
+
+El inicio institucional conserva el callback `/validar.php?cu=...&nu=...&hu=...`.
+El parámetro `hu` mantiene el formato heredado de segundos desde medianoche y
+vence en 60 segundos. `cu` se consulta con parámetros enlazados. El nivel `nu`
+se valida, pero no concede permisos; la aplicación no usa datos de autorización
+controlados por el navegador.
+
+## Comprobaciones
+
+```sh
+composer --working-dir=yii2 install
+composer --working-dir=yii2 tests
+composer --working-dir=yii2 audit
+```
+
+Las páginas enlazadas desde los menús institucionales están disponibles en Yii2
+y las rutas PHP antiguas redirigen internamente a sus equivalentes protegidos.
+Los informes todavía requieren validación de esquema y consultas contra las
+instancias reales de SQL Server. Los informes de aprobados/reprobados y
+repitentes ofrecen descarga CSV segura en lugar de los formatos PDF/Excel
+antiguos. No se realizan cambios de esquema ni de datos.

@@ -1,16 +1,11 @@
-<?php 
-function ConectarseEstadisticas() 
-{ 
-   if (!($link=mssql_connect("","",""))) 
-   { 
-      echo "Error conectando al Servidor de base de datos."; 
-      exit(); 
-   } 
-   if (!mssql_select_db("Estadisticas",$link)) 
-   { 
-      echo "Error seleccionando la base de datos."; 
-      exit(); 
-   } 
-   return $link; 
-} 
-?>
+<?php
+
+/**
+ * Conexión heredada retirada: el portal activo usa Yii2 y PDO_SQLSRV.
+ *
+ * @throws RuntimeException
+ */
+function ConectarseEstadisticas()
+{
+    throw new RuntimeException('La conexión PHP heredada fue deshabilitada; use el portal Yii2.');
+}

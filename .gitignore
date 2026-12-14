@@ -7,3 +7,6 @@ replit.md
 .config/
 .cache/
 .breakpoints/
+.env
+.env.*
+!.env.example
