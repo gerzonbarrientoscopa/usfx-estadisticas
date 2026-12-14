@@ -1,0 +1,10 @@
+.git
+.gitignore
+.replit
+replit.nix
+replit.md
+.upm/
+.local/
+.config/
+.cache/
+.breakpoints/
