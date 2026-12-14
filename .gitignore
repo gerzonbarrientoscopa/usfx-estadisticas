@@ -1,0 +1,9 @@
+# Archivos propios de Replit
+.replit
+replit.nix
+replit.md
+.upm/
+.local/
+.config/
+.cache/
+.breakpoints/
