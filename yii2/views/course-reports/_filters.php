@@ -3,13 +3,14 @@
 /** @var string[] $careerOptions */
 /** @var string[] $yearOptions */
 /** @var string[] $modalityOptions */
+/** @var array<int, string> $formRoute */
 /** @var string $selectedCareer */
 /** @var string $selectedYear */
 /** @var string $selectedModality */
 
 use yii\helpers\Html;
 ?>
-<?= Html::beginForm([], 'post', ['class' => 'portal-filter']) ?>
+<?= Html::beginForm($formRoute, 'post', ['class' => 'portal-filter']) ?>
     <div class="portal-filter-field">
         <label for="career-select">Carrera:</label>
         <?= Html::dropDownList('codigocarrera', $selectedCareer, $careerOptions, [

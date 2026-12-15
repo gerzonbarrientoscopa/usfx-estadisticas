@@ -12,10 +12,12 @@
 use yii\helpers\Html;
 
 $this->title = 'Repitentes por asignatura, gestión y modalidad';
+$formRoute = ['/course-reports/repitentes'];
 ?>
 <section class="portal-content">
     <h2><?= Html::encode($this->title) ?></h2>
     <?= $this->render('_filters', [
+        'formRoute' => $formRoute,
         'careerOptions' => $careerOptions,
         'yearOptions' => $yearOptions,
         'modalityOptions' => $modalityOptions,
@@ -29,7 +31,7 @@ $this->title = 'Repitentes por asignatura, gestión y modalidad';
     <?php elseif ($rows === []): ?>
         <p class="portal-message">No hay datos disponibles para los filtros seleccionados.</p>
     <?php else: ?>
-        <?= Html::beginForm([], 'post', ['class' => 'portal-filter portal-export']) ?>
+        <?= Html::beginForm($formRoute, 'post', ['class' => 'portal-filter portal-export']) ?>
             <?= Html::hiddenInput('codigocarrera', $selectedCareer) ?>
             <?= Html::hiddenInput('gestionacademica', $selectedYear) ?>
             <?= Html::hiddenInput('codigomodalidadcurso', $selectedModality) ?>
