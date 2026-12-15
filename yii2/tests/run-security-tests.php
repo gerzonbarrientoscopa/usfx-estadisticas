@@ -9,6 +9,7 @@ require __DIR__ . '/../components/LegacySsoRequest.php';
 
 use app\components\LegacySsoRequest;
 use app\components\Environment;
+use app\components\CourseReportFileExporter;
 use app\components\PortalNavigation;
 use app\components\ReportCsvExporter;
 use app\controllers\AdmissionsController;
@@ -224,6 +225,55 @@ $checks = [
         return str_contains($csv, "'=HYPERLINK")
             && str_contains($csv, '-4')
             && !str_contains($csv, 'dato-interno');
+    },
+    'generates PDF and Excel files without treating cell text as formulas' => static function (): bool {
+        $columns = [
+            ['Asignatura', 'NombreMateria'],
+            ['Cantidad', 'Repetidas'],
+        ];
+        $rows = [[
+            'NombreMateria' => '=1+1',
+            'Repetidas' => 5,
+        ]];
+        $metadata = [
+            'Carrera' => 'Ingeniería',
+            'Gestión académica' => '1/2026',
+            'Modalidad' => 'Semestral',
+        ];
+        $pdf = CourseReportFileExporter::buildPdf('Reporte de prueba', $metadata, $columns, $rows);
+        $xlsx = CourseReportFileExporter::buildXlsx('Reporte de prueba', $metadata, $columns, $rows);
+        $temporaryFile = tempnam(sys_get_temp_dir(), 'course-report-xlsx-');
+        if ($temporaryFile === false) {
+            return false;
+        }
+
+        try {
+            if (!str_starts_with($pdf, '%PDF-') || file_put_contents($temporaryFile, $xlsx) === false) {
+                return false;
+            }
+            $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($temporaryFile);
+            $cell = $spreadsheet->getActiveSheet()->getCell('B8');
+            $safeText = $cell->getDataType() === \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING
+                && $cell->getValue() === '=1+1';
+            $spreadsheet->disconnectWorksheets();
+            return str_starts_with($xlsx, "PK\x03\x04") && $safeText;
+        } finally {
+            @unlink($temporaryFile);
+        }
+    },
+    'provides dependent course filters and visible export buttons' => static function (): bool {
+        $filters = file_get_contents(__DIR__ . '/../views/course-reports/_filters.php');
+        $script = file_get_contents(__DIR__ . '/../web/js/course-report-filters.js');
+        if (!is_string($filters) || !is_string($script)) {
+            return false;
+        }
+
+        return str_contains($filters, 'data-course-report-filter')
+            && str_contains($filters, "'value' => 'pdf'")
+            && str_contains($filters, "'value' => 'xlsx'")
+            && str_contains($script, 'gestionacademica')
+            && str_contains($script, 'codigomodalidadcurso')
+            && str_contains($script, 'requestSubmit');
     },
     'protects reports with an authenticated valid session' => static function (): bool {
         foreach ([

@@ -14,7 +14,9 @@ WORKDIR /var/www/html/yii2
 
 RUN set -eux; \
     apt-get update; \
-    apt-get install -y --no-install-recommends ca-certificates curl git unzip unixodbc-dev libgssapi-krb5-2 $PHPIZE_DEPS; \
+    apt-get install -y --no-install-recommends ca-certificates curl git unzip unixodbc-dev libgssapi-krb5-2 libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libonig-dev $PHPIZE_DEPS; \
+    docker-php-ext-configure gd --with-freetype --with-jpeg; \
+    docker-php-ext-install -j"$(nproc)" gd mbstring zip; \
     curl -fsSLO https://packages.microsoft.com/config/debian/12/packages-microsoft-prod.deb; \
     dpkg -i packages-microsoft-prod.deb; \
     rm packages-microsoft-prod.deb; \

@@ -111,6 +111,7 @@ composer --working-dir=yii2 audit
 Las páginas enlazadas desde los menús institucionales están disponibles en Yii2
 y las rutas PHP antiguas redirigen internamente a sus equivalentes protegidos.
 Los informes todavía requieren validación de esquema y consultas contra las
-instancias reales de SQL Server. Los informes de aprobados/reprobados y
-repitentes ofrecen descarga CSV segura en lugar de los formatos PDF/Excel
-antiguos. No se realizan cambios de esquema ni de datos.
+instancias reales de SQL Server. Aprobados/reprobados y repitentes permiten
+descargar PDF, Excel (.xlsx) y CSV desde el formulario; las descargas se habilitan
+al seleccionar carrera, gestión y modalidad. No se realizan cambios de esquema
+ni de datos.

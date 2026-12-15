@@ -26,21 +26,15 @@ $formRoute = ['/course-reports/repitentes'];
         'selectedModality' => $selectedModality,
     ]) ?>
 
-    <?php if ($selectedCareer === '' || $selectedYear === '' || $selectedModality === ''): ?>
-        <p class="portal-message">Seleccione carrera, gestión y modalidad para consultar.</p>
+    <?php if ($selectedCareer === ''): ?>
+        <p class="portal-message">Seleccione una carrera para cargar las gestiones.</p>
+    <?php elseif ($selectedYear === ''): ?>
+        <p class="portal-message">Seleccione una gestión para cargar las modalidades.</p>
+    <?php elseif ($selectedModality === ''): ?>
+        <p class="portal-message">Seleccione una modalidad para consultar el reporte.</p>
     <?php elseif ($rows === []): ?>
         <p class="portal-message">No hay datos disponibles para los filtros seleccionados.</p>
     <?php else: ?>
-        <?= Html::beginForm($formRoute, 'post', ['class' => 'portal-filter portal-export']) ?>
-            <?= Html::hiddenInput('codigocarrera', $selectedCareer) ?>
-            <?= Html::hiddenInput('gestionacademica', $selectedYear) ?>
-            <?= Html::hiddenInput('codigomodalidadcurso', $selectedModality) ?>
-            <?= Html::submitButton('Descargar CSV', [
-                'name' => 'exportar',
-                'value' => 'csv',
-                'class' => 'portal-submit',
-            ]) ?>
-        <?= Html::endForm() ?>
         <div class="portal-table-wrap">
             <table class="portal-table">
                 <thead>

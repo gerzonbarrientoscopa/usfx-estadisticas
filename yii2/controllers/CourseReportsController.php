@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\components\ReportCsvExporter;
+use app\components\CourseReportFileExporter;
 use Throwable;
 use Yii;
 use yii\web\HttpException;
@@ -209,12 +210,18 @@ SQL;
                 }
             }
 
-            if (Yii::$app->request->post('exportar') === 'csv'
+            $exportType = Yii::$app->request->post('exportar', '');
+            if (is_string($exportType)
+                && in_array($exportType, ['csv', 'pdf', 'xlsx'], true)
                 && $selectedCareer !== ''
                 && $selectedYear !== ''
                 && $selectedModality !== ''
             ) {
-                return $this->courseReportCsv($kind, $rows);
+                return $this->courseReportExport($kind, $exportType, $rows, [
+                    'Carrera' => $careerOptions[$selectedCareer],
+                    'Gestión académica' => $selectedYear,
+                    'Modalidad' => $modalityOptions[$selectedModality],
+                ]);
             }
         } catch (Throwable $exception) {
             Yii::error('No se pudo consultar el informe de resultados por asignatura.', __METHOD__);
@@ -237,7 +244,12 @@ SQL;
      *
      * @param array<int, array<string, mixed>> $rows
      */
-    private function courseReportCsv(string $kind, array $rows): Response
+    private function courseReportExport(
+        string $kind,
+        string $format,
+        array $rows,
+        array $metadata,
+    ): Response
     {
         $columns = $kind === 'approved'
             ? [
@@ -267,14 +279,34 @@ SQL;
                 ['Alumnos que repiten', 'Repetidas'],
                 ['Frecuencia promedio', 'Frecuencia'],
             ];
+        $title = $kind === 'approved'
+            ? 'Aprobados, reprobados y abandonos por gestión y modalidad'
+            : 'Repitentes por asignatura, gestión y modalidad';
+        $fileBase = $kind === 'approved' ? 'aprobados-reprobados' : 'repitentes';
+
+        $file = match ($format) {
+            'pdf' => [
+                CourseReportFileExporter::buildPdf($title, $metadata, $columns, $rows),
+                'application/pdf',
+                $fileBase . '.pdf',
+            ],
+            'xlsx' => [
+                CourseReportFileExporter::buildXlsx($title, $metadata, $columns, $rows),
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                $fileBase . '.xlsx',
+            ],
+            default => [
+                ReportCsvExporter::build($rows, $columns),
+                'text/csv; charset=UTF-8',
+                $fileBase . '.csv',
+            ],
+        };
+
         $response = Yii::$app->response;
         $response->format = Response::FORMAT_RAW;
-        $response->content = ReportCsvExporter::build($rows, $columns);
-        $response->headers->set('Content-Type', 'text/csv; charset=UTF-8');
-        $response->headers->set(
-            'Content-Disposition',
-            'attachment; filename="' . ($kind === 'approved' ? 'aprobados-reprobados' : 'repitentes') . '.csv"',
-        );
+        $response->content = $file[0];
+        $response->headers->set('Content-Type', $file[1]);
+        $response->headers->set('Content-Disposition', 'attachment; filename="' . $file[2] . '"');
         $response->headers->set('Cache-Control', 'no-store, private');
         return $response;
     }
