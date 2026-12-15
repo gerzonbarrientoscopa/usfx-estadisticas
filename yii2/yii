@@ -8,10 +8,14 @@
  * @license https://www.yiiframework.com/license/
  */
 
-defined('YII_DEBUG') or define('YII_DEBUG', true);
-defined('YII_ENV') or define('YII_ENV', 'dev');
-
 require __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/components/Environment.php';
+\app\components\Environment::load();
+
+$environment = \app\components\Environment::get('APP_ENV') ?: 'dev';
+defined('YII_DEBUG') or define('YII_DEBUG', $environment === 'dev');
+defined('YII_ENV') or define('YII_ENV', $environment);
+
 require __DIR__ . '/vendor/yiisoft/yii2/Yii.php';
 
 $config = require __DIR__ . '/config/console.php';

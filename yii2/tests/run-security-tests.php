@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../vendor/yiisoft/yii2/Yii.php';
+require __DIR__ . '/../components/Environment.php';
 require __DIR__ . '/../components/LegacySsoRequest.php';
 
 use app\components\LegacySsoRequest;
+use app\components\Environment;
 use app\components\PortalNavigation;
 use app\components\ReportCsvExporter;
 use app\controllers\AdmissionsController;
@@ -21,6 +23,39 @@ use app\controllers\SiteController;
 \Yii::setAlias('@app', dirname(__DIR__));
 
 $checks = [
+    'loads dotenv values into PHP superglobals without changing process environment' => static function (): bool {
+        $directory = sys_get_temp_dir() . '/yii2-dotenv-test-' . bin2hex(random_bytes(6));
+        if (!mkdir($directory, 0700)) {
+            return false;
+        }
+
+        $key = 'YII2_DOTENV_TEST_VALUE_' . bin2hex(random_bytes(4));
+        $previousEnv = $_ENV[$key] ?? null;
+        $previousServer = $_SERVER[$key] ?? null;
+        $envFile = $directory . '/.env';
+        try {
+            if (file_put_contents($envFile, $key . "=loaded-from-file\n") === false) {
+                return false;
+            }
+            Environment::loadFromDirectory($directory);
+
+            return Environment::get($key) === 'loaded-from-file'
+                && getenv($key) === false;
+        } finally {
+            if ($previousEnv === null) {
+                unset($_ENV[$key]);
+            } else {
+                $_ENV[$key] = $previousEnv;
+            }
+            if ($previousServer === null) {
+                unset($_SERVER[$key]);
+            } else {
+                $_SERVER[$key] = $previousServer;
+            }
+            @unlink($envFile);
+            @rmdir($directory);
+        }
+    },
     'matches the eight legacy navigation groups and their 24 destinations' => static function (): bool {
         $expected = [
             'inicio' => ['Enlaces'],

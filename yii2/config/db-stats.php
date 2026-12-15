@@ -1,10 +1,13 @@
 <?php
 
-$host = getenv('SQLSERVER_ESTADISTICAS_HOST');
-$username = getenv('SQLSERVER_ESTADISTICAS_USER');
-$password = getenv('SQLSERVER_ESTADISTICAS_PASSWORD');
+require_once dirname(__DIR__) . '/components/Environment.php';
+\app\components\Environment::load();
+
+$host = \app\components\Environment::get('SQLSERVER_ESTADISTICAS_HOST');
+$username = \app\components\Environment::get('SQLSERVER_ESTADISTICAS_USER');
+$password = \app\components\Environment::get('SQLSERVER_ESTADISTICAS_PASSWORD');
 $trustServerCertificate = filter_var(
-    getenv('SQLSERVER_TRUST_SERVER_CERTIFICATE') ?: 'no',
+    \app\components\Environment::get('SQLSERVER_TRUST_SERVER_CERTIFICATE') ?: 'no',
     FILTER_VALIDATE_BOOLEAN,
 ) ? 'yes' : 'no';
 

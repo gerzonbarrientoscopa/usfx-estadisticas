@@ -1,10 +1,13 @@
 <?php
 
-$host = getenv('SQLSERVER_ACADEMICA_HOST');
-$username = getenv('SQLSERVER_ACADEMICA_USER');
-$password = getenv('SQLSERVER_ACADEMICA_PASSWORD');
+require_once dirname(__DIR__) . '/components/Environment.php';
+\app\components\Environment::load();
+
+$host = \app\components\Environment::get('SQLSERVER_ACADEMICA_HOST');
+$username = \app\components\Environment::get('SQLSERVER_ACADEMICA_USER');
+$password = \app\components\Environment::get('SQLSERVER_ACADEMICA_PASSWORD');
 $trustServerCertificate = filter_var(
-    getenv('SQLSERVER_TRUST_SERVER_CERTIFICATE') ?: 'no',
+    \app\components\Environment::get('SQLSERVER_TRUST_SERVER_CERTIFICATE') ?: 'no',
     FILTER_VALIDATE_BOOLEAN,
 ) ? 'yes' : 'no';
 

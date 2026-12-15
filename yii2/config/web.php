@@ -1,24 +1,28 @@
 <?php
 
+require_once __DIR__ . '/../components/Environment.php';
+\app\components\Environment::load();
+
 $params = require __DIR__ . '/params.php';
 $db = require __DIR__ . '/db.php';
 $statsDb = require __DIR__ . '/db-stats.php';
-$cookieValidationKey = getenv('SESSION_SECRET');
+$cookieValidationKey = \app\components\Environment::get('SESSION_SECRET');
 
 if (!is_string($cookieValidationKey) || strlen($cookieValidationKey) < 32) {
     throw new \yii\base\InvalidConfigException('SESSION_SECRET must contain at least 32 characters.');
 }
 
-$cookieSecure = getenv('COOKIE_SECURE') === false
+$cookieSecureValue = \app\components\Environment::get('COOKIE_SECURE');
+$cookieSecure = $cookieSecureValue === null
     ? YII_ENV_PROD
-    : filter_var(getenv('COOKIE_SECURE'), FILTER_VALIDATE_BOOLEAN);
+    : filter_var($cookieSecureValue, FILTER_VALIDATE_BOOLEAN);
 
 return [
     'id' => 'estadisticas-portal',
     'basePath' => dirname(__DIR__),
     'language' => 'es',
     'sourceLanguage' => 'es',
-    'timeZone' => getenv('APP_TIMEZONE') ?: date_default_timezone_get(),
+    'timeZone' => \app\components\Environment::get('APP_TIMEZONE') ?: date_default_timezone_get(),
     'homeUrl' => '/',
     'bootstrap' => ['log'],
     'aliases' => [

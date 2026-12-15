@@ -18,6 +18,30 @@ Para autenticar y consultar informes, configura también las variables
 `SQLSERVER_ESTADISTICAS_USER` y `SQLSERVER_ESTADISTICAS_PASSWORD`.
 Puedes incluir el puerto en el host con el formato `servidor,1433`.
 
+## Ejecución en servidor propio (bare metal)
+
+La aplicación carga `.env` desde la raíz del repositorio antes de iniciar Yii2.
+No hace falta registrar estos valores en las variables del sistema operativo:
+
+1. Copia `.env.example` a `.env` desde la raíz del repositorio.
+2. Configura `SESSION_SECRET` y los parámetros de ambas bases de datos en `.env`.
+   Para producción, usa `APP_ENV=prod`, `COOKIE_SECURE=true` y `FORCE_HTTPS=true`;
+   completa `CANONICAL_HOST` con el dominio público.
+3. Restringe el archivo al usuario de PHP. En Debian con Apache, por ejemplo:
+
+   ```sh
+   sudo chown root:www-data .env
+   sudo chmod 640 .env
+   ```
+
+   Si PHP-FPM o Apache usa otro usuario/grupo, adapta la propiedad y los permisos.
+4. Instala las dependencias con `composer install --working-dir=yii2 --no-dev --optimize-autoloader`.
+5. Configura el `DocumentRoot` del servidor web como `yii2/web`.
+
+El archivo `.env` permanece fuera del directorio público y está excluido de Git.
+El cargador de PHP lee sus valores antes de iniciar Yii2, sin ejecutar
+`putenv()`.
+
 ## Ejecución con Docker Compose
 
 1. Copia `.env.example` a `.env`.
@@ -30,6 +54,7 @@ Puedes incluir el puerto en el host con el formato `servidor,1433`.
    HTTPS para este uso local).
 
 Compose usa PHP 8.4, Apache, el controlador oficial PDO_SQLSRV y ODBC Driver 18.
+Compose lee `.env` en el host e inyecta los valores al contenedor.
 En HTTP local, establece `COOKIE_SECURE=false` y `FORCE_HTTPS=false` en `.env`.
 En producción, establece `FORCE_HTTPS=true` y `COOKIE_SECURE=true`; configura
 `CANONICAL_HOST` con el dominio público y `TRUST_PROXY=1` solo si el proxy

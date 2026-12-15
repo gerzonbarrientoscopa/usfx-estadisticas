@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace app\controllers;
 
-use app\models\User;
+use app\components\Environment;
 use app\components\LegacySsoRequest;
 use app\components\PortalNavigation;
+use app\models\User;
 use Throwable;
 use Yii;
 use yii\filters\VerbFilter;
@@ -100,7 +101,7 @@ class SiteController extends PortalController
         $levelEncoded = Yii::$app->request->get('nu');
         $timeValue = Yii::$app->request->get('hu');
         $skipHuCheck = filter_var(
-            getenv('SSO_SKIP_HU_CHECK') ?: 'false',
+            Environment::get('SSO_SKIP_HU_CHECK') ?: 'false',
             FILTER_VALIDATE_BOOLEAN,
         );
 
