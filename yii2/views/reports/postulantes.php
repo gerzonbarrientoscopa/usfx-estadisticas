@@ -12,21 +12,29 @@
 /** @var array<int, array<int, mixed>> $results */
 /** @var float[] $totals */
 
+use app\assets\AppAsset;
 use yii\helpers\Html;
 
 $this->title = 'Postulantes al examen de admisión';
 $groupTitle = $groupOptions[$selectedGroup] ?? '';
+$this->registerJsFile('@web/js/admissions-filters.js', [
+    'depends' => [AppAsset::class],
+]);
 ?>
 <section class="portal-content">
     <h2><?= Html::encode($this->title) ?></h2>
 
-    <?= Html::beginForm(['postulantes'], 'post', ['class' => 'portal-filter']) ?>
+    <?= Html::beginForm(['/admissions/postulantes'], 'post', [
+        'class' => 'portal-filter',
+        'data-admissions-filters' => 'true',
+    ]) ?>
         <div class="portal-filter-field">
             <label for="year-select">Gestión:</label>
             <?= Html::dropDownList('gestion', $selectedYear, $yearOptions, [
                 'id' => 'year-select',
                 'prompt' => 'Elija una gestión',
                 'class' => 'portal-select',
+                'data-admissions-filter' => 'year',
             ]) ?>
         </div>
         <div class="portal-filter-field">
@@ -35,6 +43,7 @@ $groupTitle = $groupOptions[$selectedGroup] ?? '';
                 'id' => 'type-select',
                 'prompt' => 'Elija un tipo de curso',
                 'class' => 'portal-select',
+                'data-admissions-filter' => 'type',
             ]) ?>
         </div>
         <fieldset class="portal-radio-group">
@@ -44,6 +53,7 @@ $groupTitle = $groupOptions[$selectedGroup] ?? '';
                     <?= Html::radio('agrupadoPor', $selectedGroup === $value, [
                         'value' => $value,
                         'id' => 'group-' . $value,
+                        'data-admissions-filter' => 'group',
                     ]) ?>
                     <?= Html::encode($label) ?>
                 </label>
@@ -56,14 +66,21 @@ $groupTitle = $groupOptions[$selectedGroup] ?? '';
                     'id' => 'department-select',
                     'prompt' => 'Elija un departamento',
                     'class' => 'portal-select',
+                    'data-admissions-filter' => 'department',
                 ]) ?>
             </div>
         <?php endif; ?>
         <?= Html::submitButton('Consultar', ['class' => 'portal-submit']) ?>
     <?= Html::endForm() ?>
 
-    <?php if ($selectedYear === '' || $selectedType === '' || $selectedGroup === ''): ?>
-        <p class="portal-message">Seleccione la gestión, el tipo de curso y la agrupación para consultar.</p>
+    <?php if ($selectedYear === ''): ?>
+        <p class="portal-message">Seleccione una gestión para cargar los tipos de curso.</p>
+    <?php elseif ($typeOptions === []): ?>
+        <p class="portal-message">No hay tipos de curso disponibles para la gestión seleccionada.</p>
+    <?php elseif ($selectedType === ''): ?>
+        <p class="portal-message">Seleccione un tipo de curso para continuar.</p>
+    <?php elseif ($selectedGroup === ''): ?>
+        <p class="portal-message">Seleccione cómo desea agrupar los resultados.</p>
     <?php elseif ($selectedGroup === 'Pr' && $selectedDepartment === ''): ?>
         <p class="portal-message">Seleccione un departamento para consultar por provincia.</p>
     <?php elseif ($results === []): ?>

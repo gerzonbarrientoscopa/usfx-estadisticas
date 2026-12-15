@@ -275,6 +275,37 @@ $checks = [
             && str_contains($script, 'codigomodalidadcurso')
             && str_contains($script, 'requestSubmit');
     },
+    'submits admissions filters to their own routes and loads dependent options' => static function (): bool {
+        $newStudentsView = file_get_contents(__DIR__ . '/../views/reports/nuevos.php');
+        $admissionsView = file_get_contents(__DIR__ . '/../views/reports/postulantes.php');
+        $script = file_get_contents(__DIR__ . '/../web/js/admissions-filters.js');
+        if (!is_string($newStudentsView) || !is_string($admissionsView) || !is_string($script)) {
+            return false;
+        }
+
+        return str_contains($newStudentsView, '/admissions/nuevos')
+            && str_contains($newStudentsView, "'data-admissions-filter' => 'career'")
+            && str_contains($newStudentsView, "'data-admissions-filter' => 'year'")
+            && str_contains($admissionsView, '/admissions/postulantes')
+            && str_contains($admissionsView, "'data-admissions-filter' => 'year'")
+            && str_contains($admissionsView, "'data-admissions-filter' => 'type'")
+            && str_contains($script, "control.dataset.admissionsFilter === 'career'")
+            && str_contains($script, "control.dataset.admissionsFilter === 'year'")
+            && str_contains($script, 'requestSubmit');
+    },
+    'renders all ten new-student counts and their totals' => static function (): bool {
+        $controller = file_get_contents(__DIR__ . '/../controllers/AdmissionsController.php');
+        $view = file_get_contents(__DIR__ . '/../views/reports/nuevos.php');
+        if (!is_string($controller) || !is_string($view)) {
+            return false;
+        }
+
+        return str_contains($controller, 'GROUP BY ma.NombreModalidadAdmision ORDER BY ma.NombreModalidadAdmision')
+            && str_contains($controller, 'COUNT(*) Total')
+            && str_contains($controller, 'for ($index = 1; $index <= 10; $index++)')
+            && str_contains($view, 'for ($index = 1; $index <= 10; $index++)')
+            && str_contains($view, 'foreach ($totals as $total)');
+    },
     'protects reports with an authenticated valid session' => static function (): bool {
         foreach ([
             ReportsController::class,

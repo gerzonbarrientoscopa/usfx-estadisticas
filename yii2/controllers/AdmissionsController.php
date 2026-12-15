@@ -14,6 +14,8 @@ final class AdmissionsController extends PortalController
     {
         $selectedCareer = Yii::$app->request->post('carrera', '');
         $selectedYear = Yii::$app->request->post('gestion', '');
+        $selectedCareer = is_string($selectedCareer) ? trim($selectedCareer) : '';
+        $selectedYear = is_string($selectedYear) ? trim($selectedYear) : '';
 
         try {
             $careerRows = Yii::$app->db->createCommand(
@@ -21,7 +23,8 @@ final class AdmissionsController extends PortalController
             )->queryAll();
             $careerOptions = [];
             foreach ($careerRows as $row) {
-                $careerOptions[(string) $row['CodigoCarrera']] = (string) $row['NombreCortoCarrera'];
+                $careerOptions[trim((string) $row['CodigoCarrera'])] =
+                    trim((string) $row['NombreCortoCarrera']);
             }
             if (!is_string($selectedCareer) || !array_key_exists($selectedCareer, $careerOptions)) {
                 $selectedCareer = '';
@@ -30,9 +33,10 @@ final class AdmissionsController extends PortalController
             $yearOptions = [];
             if ($selectedCareer !== '') {
                 $yearRows = Yii::$app->db->createCommand(
-                    'SELECT DISTINCT GestionAcademica, '
-                    . 'CASE WHEN LEN(GestionAcademica) > 4 THEN SUBSTRING(GestionAcademica, 3, 15) '
-                    . 'ELSE GestionAcademica END AS Ordenar '
+                    'SELECT DISTINCT RTRIM(GestionAcademica) AS GestionAcademica, '
+                    . 'CASE WHEN LEN(RTRIM(GestionAcademica)) > 4 '
+                    . 'THEN SUBSTRING(RTRIM(GestionAcademica), 3, 15) '
+                    . 'ELSE RTRIM(GestionAcademica) END AS Ordenar '
                     . "FROM Matriculas WHERE CodigoCarrera = :carrera "
                     . "AND CodigoModalidadCurso IN ('NA', 'NS') ORDER BY Ordenar DESC",
                     [':carrera' => $selectedCareer],
@@ -67,7 +71,7 @@ final class AdmissionsController extends PortalController
                     . 'LEFT JOIN Colegios c ON pc.CodigoRUEColegio = c.CodigoRUEColegio '
                     . "WHERE u.CodigoCarrera = :carrera AND u.GestionIngreso = :gestion "
                     . "AND m.CodigoModalidadCurso IN ('NA', 'NS') "
-                    . 'GROUP BY ma.NombreModalidadAdmision',
+                    . 'GROUP BY ma.NombreModalidadAdmision ORDER BY ma.NombreModalidadAdmision',
                     [':carrera' => $selectedCareer, ':gestion' => $selectedYear],
                 )->queryAll(\PDO::FETCH_NUM);
             }
@@ -102,11 +106,16 @@ final class AdmissionsController extends PortalController
         $selectedType = $request->post('tipoCurso', '');
         $selectedGroup = $request->post('agrupadoPor', '');
         $selectedDepartment = $request->post('dpto', '');
+        $selectedYear = is_string($selectedYear) ? trim($selectedYear) : '';
+        $selectedType = is_string($selectedType) ? trim($selectedType) : '';
+        $selectedGroup = is_string($selectedGroup) ? trim($selectedGroup) : '';
+        $selectedDepartment = is_string($selectedDepartment) ? trim($selectedDepartment) : '';
 
         try {
             $yearRows = Yii::$app->db->createCommand(
-                'SELECT DISTINCT Gestion, '
-                . "CASE WHEN LEN(Gestion) > 4 THEN SUBSTRING(Gestion, 3, 15) ELSE Gestion END AS Ordenar "
+                'SELECT DISTINCT RTRIM(Gestion) AS Gestion, '
+                . 'CASE WHEN LEN(RTRIM(Gestion)) > 4 '
+                . 'THEN SUBSTRING(RTRIM(Gestion), 3, 15) ELSE RTRIM(Gestion) END AS Ordenar '
                 . 'FROM CronogramaCursos ORDER BY Ordenar DESC',
             )->queryAll();
             $yearOptions = [];
@@ -127,8 +136,8 @@ final class AdmissionsController extends PortalController
                     [':gestion' => $selectedYear],
                 )->queryAll();
                 foreach ($typeRows as $row) {
-                    $typeOptions[(string) $row['CodigoModalidadAdmision']] =
-                        (string) $row['NombreModalidadAdmision'];
+                    $typeOptions[trim((string) $row['CodigoModalidadAdmision'])] =
+                        trim((string) $row['NombreModalidadAdmision']);
                 }
             }
             if (!is_string($selectedType) || !array_key_exists($selectedType, $typeOptions)) {
@@ -152,8 +161,8 @@ final class AdmissionsController extends PortalController
                     . "WHERE CodigoPais = 'BO' ORDER BY NombreDepartamento",
                 )->queryAll();
                 foreach ($departmentRows as $row) {
-                    $departmentOptions[(string) $row['CodigoDepartamento']] =
-                        (string) $row['NombreDepartamento'];
+                    $departmentOptions[trim((string) $row['CodigoDepartamento'])] =
+                        trim((string) $row['NombreDepartamento']);
                 }
             }
             if (!is_string($selectedDepartment)

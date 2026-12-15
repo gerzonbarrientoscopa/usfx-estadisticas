@@ -8,19 +8,27 @@
 /** @var array<int, array<int, mixed>> $rows */
 /** @var float[] $totals */
 
+use app\assets\AppAsset;
 use yii\helpers\Html;
 
 $this->title = 'Nuevos estudiantes';
+$this->registerJsFile('@web/js/admissions-filters.js', [
+    'depends' => [AppAsset::class],
+]);
 ?>
 <section class="portal-content">
     <h2><?= Html::encode($this->title) ?></h2>
-    <?= Html::beginForm(['nuevos'], 'post', ['class' => 'portal-filter']) ?>
+    <?= Html::beginForm(['/admissions/nuevos'], 'post', [
+        'class' => 'portal-filter',
+        'data-admissions-filters' => 'true',
+    ]) ?>
         <div class="portal-filter-field">
             <label for="career-select">Carrera:</label>
             <?= Html::dropDownList('carrera', $selectedCareer, $careerOptions, [
                 'id' => 'career-select',
                 'prompt' => 'Elija una carrera',
                 'class' => 'portal-select',
+                'data-admissions-filter' => 'career',
             ]) ?>
         </div>
         <div class="portal-filter-field">
@@ -29,13 +37,16 @@ $this->title = 'Nuevos estudiantes';
                 'id' => 'year-select',
                 'prompt' => 'Elija una gestión',
                 'class' => 'portal-select',
+                'data-admissions-filter' => 'year',
             ]) ?>
         </div>
         <?= Html::submitButton('Consultar', ['class' => 'portal-submit']) ?>
     <?= Html::endForm() ?>
 
-    <?php if ($selectedCareer === '' || $selectedYear === ''): ?>
-        <p class="portal-message">Seleccione una carrera y una gestión para consultar.</p>
+    <?php if ($selectedCareer === ''): ?>
+        <p class="portal-message">Seleccione una carrera para cargar sus gestiones.</p>
+    <?php elseif ($selectedYear === ''): ?>
+        <p class="portal-message">Seleccione una gestión para consultar el reporte.</p>
     <?php elseif ($rows === []): ?>
         <p class="portal-message">No hay datos disponibles para los filtros seleccionados.</p>
     <?php else: ?>
