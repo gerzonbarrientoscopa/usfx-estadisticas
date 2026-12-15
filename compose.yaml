@@ -24,6 +24,8 @@ services:
       SQLSERVER_ESTADISTICAS_USER: ${SQLSERVER_ESTADISTICAS_USER:-}
       SQLSERVER_ESTADISTICAS_PASSWORD: ${SQLSERVER_ESTADISTICAS_PASSWORD:-}
       SQLSERVER_TRUST_SERVER_CERTIFICATE: ${SQLSERVER_TRUST_SERVER_CERTIFICATE:-no}
+      # Solo para pruebas locales temporales; mantener en false en producción.
+      SSO_SKIP_HU_CHECK: ${SSO_SKIP_HU_CHECK:-false}
     volumes:
       - ./openssl.cnf:/etc/ssl/openssl-legacy.cnf:ro
     restart: unless-stopped

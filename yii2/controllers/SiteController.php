@@ -98,6 +98,10 @@ class SiteController extends PortalController
         $key = Yii::$app->request->get('cu');
         $levelEncoded = Yii::$app->request->get('nu');
         $timeValue = Yii::$app->request->get('hu');
+        $skipHuCheck = filter_var(
+            getenv('SSO_SKIP_HU_CHECK') ?: 'false',
+            FILTER_VALIDATE_BOOLEAN,
+        );
 
         if (
             !is_string($key)
@@ -105,7 +109,7 @@ class SiteController extends PortalController
             || strlen($key) > 256
             || preg_match('/[\x00-\x1F\x7F]/', $key)
             || !LegacySsoRequest::hasValidLevel($levelEncoded)
-            || !LegacySsoRequest::hasFreshTimestamp($timeValue)
+            || (!$skipHuCheck && !LegacySsoRequest::hasFreshTimestamp($timeValue))
         ) {
             Yii::$app->response->statusCode = 403;
             return $this->render('login', [
