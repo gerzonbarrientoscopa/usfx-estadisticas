@@ -234,7 +234,7 @@ FROM (
            ISNULL(t.[7], 0) AS [7], ISNULL(t.[8], 0) AS [8],
            ISNULL(t.[9], 0) AS [9], ISNULL(t.[10], 0) AS [10]
     FROM (
-        SELECT dbo.obtenernombrecarrera(u.CodigoCarrera) AS NombreCarrera,
+         SELECT c.NombreCarrera + '(' + s.NombreSede + ')' AS NombreCarrera,
                u.CodigoCarrera, u.CodigoSede,
                ISNULL(CAST(CASE WHEN LEN(e.GestionAcademica) = 4
                     THEN e.GestionAcademica ELSE SUBSTRING(e.GestionAcademica, 3, 4) END AS INT), 0)
@@ -242,13 +242,15 @@ FROM (
                     THEN u.GestionIngreso ELSE SUBSTRING(u.GestionIngreso, 3, 4) END AS INT) AS CantidadAnios,
                COUNT(*) AS Egresados
         FROM Universitarios u
+         INNER JOIN Carreras c ON c.CodigoCarrera = u.CodigoCarrera
+         INNER JOIN Sedes s ON s.CodigoSede = u.CodigoSede
         LEFT JOIN Egresados e ON u.CU = e.CU
         WHERE u.GestionIngreso LIKE :ingreso_egresos
           AND ISNULL(CAST(CASE WHEN LEN(e.GestionAcademica) = 4
                     THEN e.GestionAcademica ELSE SUBSTRING(e.GestionAcademica, 3, 4) END AS INT), 0)
               - CAST(CASE WHEN LEN(u.GestionIngreso) = 4
                     THEN u.GestionIngreso ELSE SUBSTRING(u.GestionIngreso, 3, 4) END AS INT) > 0
-        GROUP BY dbo.obtenernombrecarrera(u.CodigoCarrera), u.CodigoCarrera, u.CodigoSede,
+         GROUP BY c.NombreCarrera, s.NombreSede, u.CodigoCarrera, u.CodigoSede,
                  ISNULL(CAST(CASE WHEN LEN(e.GestionAcademica) = 4
                     THEN e.GestionAcademica ELSE SUBSTRING(e.GestionAcademica, 3, 4) END AS INT), 0)
                  - CAST(CASE WHEN LEN(u.GestionIngreso) = 4
@@ -275,13 +277,15 @@ INNER JOIN (
            ISNULL(t.[7], 0) AS [7TITULADOS], ISNULL(t.[8], 0) AS [8TITULADOS],
            ISNULL(t.[9], 0) AS [9TITULADOS], ISNULL(t.[10], 0) AS [10TITULADOS]
     FROM (
-        SELECT dbo.obtenernombrecarrera(u.CodigoCarrera) AS NombreCarrera,
+         SELECT c.NombreCarrera + '(' + s.NombreSede + ')' AS NombreCarrera,
                u.CodigoCarrera, u.CodigoSede,
                YEAR(b.FechaEmision)
                - CAST(CASE WHEN LEN(u.GestionIngreso) = 4
                     THEN u.GestionIngreso ELSE SUBSTRING(u.GestionIngreso, 3, 4) END AS INT) AS CantidadAnios,
                COUNT(*) AS Titulados
         FROM Universitarios u
+         INNER JOIN Carreras c ON c.CodigoCarrera = u.CodigoCarrera
+         INNER JOIN Sedes s ON s.CodigoSede = u.CodigoSede
         LEFT JOIN (
             SELECT e.CUPersonaTitulo AS CU, e.IdPersona, e.IdTitulo, e.FechaEmision
             FROM PersonasTitulos e
@@ -299,7 +303,7 @@ INNER JOIN (
           AND YEAR(b.FechaEmision)
               - CAST(CASE WHEN LEN(u.GestionIngreso) = 4
                     THEN u.GestionIngreso ELSE SUBSTRING(u.GestionIngreso, 3, 4) END AS INT) > 0
-        GROUP BY dbo.obtenernombrecarrera(u.CodigoCarrera), u.CodigoCarrera, u.CodigoSede,
+         GROUP BY c.NombreCarrera, s.NombreSede, u.CodigoCarrera, u.CodigoSede,
                  YEAR(b.FechaEmision)
                  - CAST(CASE WHEN LEN(u.GestionIngreso) = 4
                     THEN u.GestionIngreso ELSE SUBSTRING(u.GestionIngreso, 3, 4) END AS INT)

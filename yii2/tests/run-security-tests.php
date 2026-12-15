@@ -334,6 +334,18 @@ $checks = [
             && str_contains($styles, '.portal-legend-code')
             && str_contains($styles, 'color: red;');
     },
+    'builds Seguimiento without the missing carrera-name SQL function' => static function (): bool {
+        $controller = (new \ReflectionClass(GraduationController::class))
+            ->newInstanceWithoutConstructor();
+        $queryBuilder = new \ReflectionMethod(GraduationController::class, 'seguimientoTituladosSql');
+        $queryBuilder->setAccessible(true);
+        $sql = $queryBuilder->invoke($controller);
+
+        return !str_contains($sql, 'dbo.obtenernombrecarrera')
+            && substr_count($sql, 'INNER JOIN Carreras c ON c.CodigoCarrera = u.CodigoCarrera') === 2
+            && substr_count($sql, 'INNER JOIN Sedes s ON s.CodigoSede = u.CodigoSede') === 2
+            && substr_count($sql, "c.NombreCarrera + '(' + s.NombreSede + ')' AS NombreCarrera") === 2;
+    },
     'protects reports with an authenticated valid session' => static function (): bool {
         foreach ([
             ReportsController::class,
