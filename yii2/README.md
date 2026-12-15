@@ -42,6 +42,29 @@ El archivo `.env` permanece fuera del directorio público y está excluido de Gi
 El cargador de PHP lee sus valores antes de iniciar Yii2, sin ejecutar
 `putenv()`.
 
+## Permisos de SQL Server
+
+El script `../sql/permisos.sql` permite configurar cualquier login existente o
+crear un login SQL Server nuevo para `Academica` y `Estadisticas`, que deben
+estar en la misma instancia. Al inicio del archivo, cambia `@LoginName` por el
+login deseado y establece `@CrearLogin = 0` para usar uno existente o `1` para
+crear uno si no existe. Los logins Windows/AD deben existir y usar
+`@CrearLogin = 0`. Ejecútalo completo con una cuenta DBA.
+
+El script crea el usuario correspondiente en ambas bases y le asigna un rol con
+`SELECT` y `EXECUTE` únicamente sobre objetos usados por la aplicación; no
+asigna `db_owner` ni permisos de escritura. Si crea un login, muestra su
+contraseña una vez para guardarla en `.env`; si ya existe, no la cambia ni
+revela. Configura en `.env` el login y la contraseña vigente para las dos
+conexiones Yii2. El script no quita roles ni permisos preexistentes.
+
+El informe de aprobados/reprobados también consulta el servidor vinculado
+`172.17.1.30`, base `rrhh`. El DBA debe autorizar esa conexión por separado.
+El script valida los objetos conocidos en `Academica` y `Estadisticas`, pero no
+puede revisar dependencias internas o SQL dinámico de los procedimientos ni
+los permisos del servidor vinculado. Si aparece otro error, revisa el objeto y
+concede solo el permiso puntual que falte. El script no quita permisos previos.
+
 ## Ejecución con Docker Compose
 
 1. Copia `.env.example` a `.env`.
