@@ -85,7 +85,7 @@ final class AdmissionsController extends PortalController
             }
         }
 
-        return $this->render('nuevos', [
+        return $this->render('@app/views/reports/nuevos.php', [
             'careerOptions' => $careerOptions,
             'yearOptions' => $yearOptions,
             'selectedCareer' => $selectedCareer,
@@ -187,7 +187,7 @@ final class AdmissionsController extends PortalController
             }
         }
 
-        return $this->render('postulantes', [
+        return $this->render('@app/views/reports/postulantes.php', [
             'yearOptions' => $yearOptions,
             'typeOptions' => $typeOptions,
             'groupOptions' => $groupOptions,
