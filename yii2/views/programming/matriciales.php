@@ -13,18 +13,26 @@
 /** @var array<int, mixed> $totalRow */
 
 use yii\helpers\Html;
+use app\assets\AppAsset;
 
 $this->title = 'Historial de programaciones por facultad';
+$this->registerJsFile('@web/js/programming-faculty-filters.js', [
+    'depends' => [AppAsset::class],
+]);
 ?>
 <section class="portal-content">
     <h2><?= Html::encode($this->title) ?></h2>
-    <?= Html::beginForm(['matriciales'], 'post', ['class' => 'portal-filter']) ?>
+    <?= Html::beginForm(['matriciales'], 'post', [
+        'class' => 'portal-filter',
+        'data-programming-filters' => 'true',
+    ]) ?>
         <div class="portal-filter-field">
             <label for="faculty-select">Facultad:</label>
             <?= Html::dropDownList('codigofacultad', $selectedFaculty, $facultyOptions, [
                 'id' => 'faculty-select',
                 'prompt' => 'Elija una facultad',
                 'class' => 'portal-select',
+                'data-submit-on-change' => 'true',
             ]) ?>
         </div>
         <div class="portal-filter-field">
@@ -33,6 +41,7 @@ $this->title = 'Historial de programaciones por facultad';
                 'id' => 'modality-select',
                 'prompt' => 'Elija una modalidad',
                 'class' => 'portal-select',
+                'data-submit-on-change' => 'true',
             ]) ?>
         </div>
         <div class="portal-filter-field">
@@ -44,6 +53,7 @@ $this->title = 'Historial de programaciones por facultad';
                 'id' => 'semester-select',
                 'prompt' => 'Elija un semestre',
                 'class' => 'portal-select',
+                'data-submit-on-change' => 'true',
             ]) ?>
         </div>
         <div class="portal-filter-field">
@@ -52,13 +62,20 @@ $this->title = 'Historial de programaciones por facultad';
                 'id' => 'subject-select',
                 'prompt' => 'Elija una materia',
                 'class' => 'portal-select',
+                'data-submit-on-change' => 'true',
             ]) ?>
         </div>
         <?= Html::submitButton('Consultar', ['class' => 'portal-submit']) ?>
     <?= Html::endForm() ?>
 
-    <?php if ($selectedFaculty === '' || $selectedModality === '' || $selectedSemester === '' || $selectedSubject === ''): ?>
-        <p class="portal-message">Seleccione facultad, modalidad, semestre y materia para consultar.</p>
+    <?php if ($selectedFaculty === ''): ?>
+        <p class="portal-message">Seleccione una facultad para cargar los tipos de carrera.</p>
+    <?php elseif ($selectedModality === ''): ?>
+        <p class="portal-message">Seleccione el tipo de carrera para cargar las materias.</p>
+    <?php elseif ($selectedSemester === ''): ?>
+        <p class="portal-message">Seleccione un semestre; las materias disponibles ya están cargadas.</p>
+    <?php elseif ($selectedSubject === ''): ?>
+        <p class="portal-message">Seleccione una materia para mostrar las programaciones.</p>
     <?php elseif ($rows === []): ?>
         <p class="portal-message">No hay datos disponibles para los filtros seleccionados.</p>
     <?php else: ?>
