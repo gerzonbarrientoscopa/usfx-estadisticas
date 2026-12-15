@@ -9,7 +9,7 @@
 
 use yii\helpers\Html;
 
-$this->title = 'Matrícula regular por provincias (A-6)';
+$this->title = 'Matriculados (regulares) por provincias - Chuquisaca - Bolivia (A-6)';
 ?>
 <section class="portal-content">
     <h2><?= Html::encode($this->title) ?></h2>
@@ -28,7 +28,10 @@ $this->title = 'Matrícula regular por provincias (A-6)';
             <table class="portal-table">
                 <thead>
                     <tr>
-                        <th scope="col">Provincia</th>
+                        <th scope="col" rowspan="2">Provincia</th>
+                        <th scope="colgroup" colspan="5">Gestión</th>
+                    </tr>
+                    <tr>
                         <?php foreach ($years as $year): ?>
                             <th scope="col"><?= (int) $year ?></th>
                         <?php endforeach; ?>

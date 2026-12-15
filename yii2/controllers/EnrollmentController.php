@@ -65,8 +65,12 @@ final class EnrollmentController extends PortalController
                 $selectedCareer = '0';
             }
             $rows = Yii::$app->db->createCommand(
-                'EXEC EST_MatriculadosPorProvincias :gestion, :carrera',
-                [':gestion' => $baseYear, ':carrera' => $selectedCareer],
+                'EXEC dbo.EST_MatriculadosPorProvincias :gestion, :carrera, @codigoSede = :codigoSede',
+                [
+                    ':gestion' => $baseYear,
+                    ':carrera' => $selectedCareer,
+                    ':codigoSede' => '0',
+                ],
             )->queryAll(\PDO::FETCH_NUM);
         } catch (Throwable $exception) {
             Yii::error('No se pudo consultar matrícula por provincias.', __METHOD__);

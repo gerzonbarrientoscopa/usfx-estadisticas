@@ -196,6 +196,7 @@ GRANT EXECUTE ON OBJECT::[dbo].[obtenernombrecarrera] TO [rol_lectura_web_estadi
 
 GRANT EXECUTE ON OBJECT::[dbo].[EST_MatriculadosPorTipoColegio] TO [rol_lectura_web_estadisticas];
 GRANT EXECUTE ON OBJECT::[dbo].[EST_MatriculadosPorProvincias] TO [rol_lectura_web_estadisticas];
+-- La llamada de Yii2 también envía @codigoSede='0'; EXECUTE no sustituye ese parámetro requerido.
 GRANT EXECUTE ON OBJECT::[dbo].[EST_MatriculadosTitulados] TO [rol_lectura_web_estadisticas];
 GRANT EXECUTE ON OBJECT::[dbo].[EST_MatriculadosPorDepatamentro] TO [rol_lectura_web_estadisticas];
 GRANT EXECUTE ON OBJECT::[dbo].[EST_NuevosFacultad] TO [rol_lectura_web_estadisticas];
