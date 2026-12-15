@@ -321,6 +321,19 @@ $checks = [
         }
         return true;
     },
+    'shows abbreviated modality headers and red codes in the legend' => static function (): bool {
+        $view = file_get_contents(__DIR__ . '/../views/reports/titulados-por-modalidad.php');
+        $styles = file_get_contents(__DIR__ . '/../web/css/portal.css');
+        if (!is_string($view) || !is_string($styles)) {
+            return false;
+        }
+
+        return str_contains($view, '<legend>Descripción Modalidad</legend>')
+            && str_contains($view, 'class="portal-legend-code"')
+            && str_contains($view, 'Html::encode($header)')
+            && str_contains($styles, '.portal-legend-code')
+            && str_contains($styles, 'color: red;');
+    },
     'protects reports with an authenticated valid session' => static function (): bool {
         foreach ([
             ReportsController::class,

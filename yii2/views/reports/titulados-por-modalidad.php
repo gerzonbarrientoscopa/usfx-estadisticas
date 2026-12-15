@@ -29,9 +29,12 @@ $this->title = 'Titulados por modalidad de egreso';
     <?php else: ?>
         <?php if ($modalities !== []): ?>
             <fieldset class="portal-legend">
-                <legend>Descripción de modalidades</legend>
+                <legend>Descripción Modalidad</legend>
                 <?php foreach ($modalities as $code => $name): ?>
-                    <span><strong><?= Html::encode($code) ?>:</strong> <?= Html::encode($name) ?></span>
+                    <span class="portal-legend-entry">
+                        <strong class="portal-legend-code"><?= Html::encode($code) ?></strong>:
+                        <span class="portal-legend-name"><?= Html::encode($name) ?></span>
+                    </span>
                 <?php endforeach; ?>
             </fieldset>
         <?php endif; ?>
@@ -40,7 +43,7 @@ $this->title = 'Titulados por modalidad de egreso';
                 <thead>
                     <tr>
                         <?php foreach ($table['headers'] as $header): ?>
-                            <th scope="col"><?= Html::encode($modalities[$header] ?? $header) ?></th>
+                            <th scope="col"><?= Html::encode($header) ?></th>
                         <?php endforeach; ?>
                     </tr>
                 </thead>

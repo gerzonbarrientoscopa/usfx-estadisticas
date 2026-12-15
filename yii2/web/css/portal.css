@@ -221,6 +221,19 @@
     padding: 8px 12px;
 }
 
+.portal-legend-entry {
+    white-space: nowrap;
+}
+
+.portal-legend-code {
+    color: red;
+    font-size: 0.6em;
+}
+
+.portal-legend-name {
+    font-size: 0.6em;
+}
+
 .portal-subtitle {
     margin: 22px 0 10px;
     font-size: 14px;
