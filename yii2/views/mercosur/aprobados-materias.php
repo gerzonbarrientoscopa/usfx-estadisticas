@@ -9,19 +9,27 @@
 /** @var string $selectedYear */
 /** @var array<int, array<int, mixed>> $rows */
 
+use app\assets\AppAsset;
 use yii\helpers\Html;
 
 $this->title = 'Aprobados, reprobados y abandonos por materia — Formulario A-4';
+$this->registerJsFile('@web/js/mercosur-course-filters.js', [
+    'depends' => [AppAsset::class],
+]);
 ?>
 <section class="portal-content">
     <h2><?= Html::encode($this->title) ?></h2>
-    <?= Html::beginForm(['aprobados-materias'], 'post', ['class' => 'portal-filter']) ?>
+    <?= Html::beginForm(['aprobados-materias'], 'post', [
+        'class' => 'portal-filter',
+        'data-mercosur-course-filters' => 'true',
+    ]) ?>
         <div class="portal-filter-field">
             <label for="career-select">Carrera:</label>
             <?= Html::dropDownList('codigoCarrera', $selectedCareer, $careerOptions, [
                 'id' => 'career-select',
                 'prompt' => 'Elija una carrera',
                 'class' => 'portal-select',
+                'data-mercosur-course-filter' => 'career',
             ]) ?>
         </div>
         <div class="portal-filter-field">
@@ -30,6 +38,7 @@ $this->title = 'Aprobados, reprobados y abandonos por materia — Formulario A-4
                 'id' => 'modality-select',
                 'prompt' => 'Elija una modalidad',
                 'class' => 'portal-select',
+                'data-mercosur-course-filter' => 'modality',
             ]) ?>
         </div>
         <div class="portal-filter-field">
@@ -56,12 +65,15 @@ $this->title = 'Aprobados, reprobados y abandonos por materia — Formulario A-4
             <table class="portal-table">
                 <thead>
                     <tr>
-                        <th scope="col">N.º</th>
-                        <th scope="col">Asignatura</th>
-                        <th scope="col">Curso</th>
-                        <th scope="col">Aprobados</th>
-                        <th scope="col">Reprobados</th>
-                        <th scope="col">Abandonos</th>
+                        <th scope="col" rowspan="2">Nro</th>
+                        <th scope="col" rowspan="2">Asignatura</th>
+                        <th scope="col" rowspan="2">Curso</th>
+                        <th scope="colgroup" colspan="4">Nro de Estudiantes</th>
+                    </tr>
+                    <tr>
+                        <th scope="col">Apr.</th>
+                        <th scope="col">Repr.</th>
+                        <th scope="col">Aba</th>
                         <th scope="col">Total</th>
                     </tr>
                 </thead>

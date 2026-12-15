@@ -26,7 +26,10 @@ $this->title = 'Relación docentes–estudiantes — Formulario A-4';
             <table class="portal-table">
                 <thead>
                     <tr>
-                        <th scope="col">Indicador</th>
+                        <th scope="col" rowspan="2">Docente / Estudiante</th>
+                        <th scope="colgroup" colspan="<?= count($years) ?>">Gestión</th>
+                    </tr>
+                    <tr>
                         <?php foreach ($years as $year): ?>
                             <th scope="col"><?= (int) $year ?></th>
                         <?php endforeach; ?>
@@ -52,5 +55,6 @@ $this->title = 'Relación docentes–estudiantes — Formulario A-4';
                 </tbody>
             </table>
         </div>
+        <p class="portal-report-note">Nota: Se toma las 5 gestiones Anteriores</p>
     <?php endif; ?>
 </section>

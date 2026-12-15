@@ -236,12 +236,14 @@ final class MercosurController extends PortalController
             if ($selectedCareer !== '' && $selectedModality !== '') {
                 [$careerCode, $siteCode] = explode('-', $selectedCareer, 2);
                 $yearRows = Yii::$app->db->createCommand(
-                    'SELECT DISTINCT RTRIM(GestionAcademica) AS GestionAcademica, '
-                    . 'CASE WHEN LEN(GestionAcademica) = 4 THEN 0 ELSE SUBSTRING(GestionAcademica, 1, 1) END AS Semestre, '
-                    . 'CASE WHEN LEN(GestionAcademica) = 4 THEN GestionAcademica '
-                    . 'ELSE SUBSTRING(GestionAcademica, 3, 4) END AS Gestion '
-                    . 'FROM Programaciones WHERE CodigoCarrera = :carrera '
-                    . 'AND CodigoModalidadCurso = :modalidad AND CodigoSede = :sede '
+                    'SELECT DISTINCT RTRIM(p.GestionAcademica) AS GestionAcademica, '
+                    . 'CASE WHEN LEN(p.GestionAcademica) = 4 THEN 0 ELSE SUBSTRING(p.GestionAcademica, 1, 1) END AS Semestre, '
+                    . 'CASE WHEN LEN(p.GestionAcademica) = 4 THEN p.GestionAcademica '
+                    . 'ELSE SUBSTRING(p.GestionAcademica, 3, 4) END AS Gestion '
+                    . 'FROM Programaciones p '
+                    . 'INNER JOIN Universitarios u ON p.CU = u.CU '
+                    . 'WHERE p.CodigoCarrera = :carrera '
+                    . 'AND p.CodigoModalidadCurso = :modalidad AND p.CodigoSede = :sede '
                     . 'ORDER BY Gestion DESC, Semestre DESC',
                     [
                         ':carrera' => $careerCode,

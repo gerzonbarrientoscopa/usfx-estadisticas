@@ -39,8 +39,11 @@ $this->title = 'Relación de nuevos y titulados — Formulario A-4';
             <table class="portal-table">
                 <thead>
                     <tr>
-                        <th scope="col">Carrera</th>
-                        <th scope="col">Tipo</th>
+                        <th scope="col" rowspan="2">Carrera</th>
+                        <th scope="col" rowspan="2">Tipo</th>
+                        <th scope="colgroup" colspan="<?= count($years) ?>">Gestión</th>
+                    </tr>
+                    <tr>
                         <?php foreach ($years as $year): ?>
                             <th scope="col"><?= (int) $year ?></th>
                         <?php endforeach; ?>

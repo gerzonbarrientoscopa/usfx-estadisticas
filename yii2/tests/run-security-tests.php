@@ -346,6 +346,47 @@ $checks = [
             && substr_count($sql, 'INNER JOIN Sedes s ON s.CodigoSede = u.CodigoSede') === 2
             && substr_count($sql, "c.NombreCarrera + '(' + s.NombreSede + ')' AS NombreCarrera") === 2;
     },
+    'preserves the legacy grouped headers and five-gestiones note' => static function (): bool {
+        $docenteEstudiante = file_get_contents(
+            __DIR__ . '/../views/mercosur/relacion-docente-estudiante.php',
+        );
+        $nuevosTitulados = file_get_contents(
+            __DIR__ . '/../views/mercosur/relacion-nuevos-titulados.php',
+        );
+
+        return str_contains($docenteEstudiante, 'rowspan="2">Docente / Estudiante')
+            && str_contains($docenteEstudiante, 'colspan="<?= count($years) ?>">Gestión')
+            && str_contains($docenteEstudiante, 'Nota: Se toma las 5 gestiones Anteriores')
+            && str_contains($nuevosTitulados, 'rowspan="2">Carrera')
+            && str_contains($nuevosTitulados, 'rowspan="2">Tipo')
+            && str_contains($nuevosTitulados, 'colspan="<?= count($years) ?>">Gestión');
+    },
+    'loads Mercosur course filters in sequence and submits the report action' => static function (): bool {
+        $view = file_get_contents(__DIR__ . '/../views/mercosur/aprobados-materias.php');
+        $script = file_get_contents(__DIR__ . '/../web/js/mercosur-course-filters.js');
+        $controller = file_get_contents(__DIR__ . '/../controllers/MercosurController.php');
+
+        return str_contains($view, 'data-mercosur-course-filters')
+            && str_contains($view, 'data-mercosur-course-filter\' => \'career')
+            && str_contains($view, 'data-mercosur-course-filter\' => \'modality')
+            && str_contains($view, "'name' => 'accion'")
+            && str_contains($view, "'value' => 'Procesar Datos'")
+            && str_contains($script, 'codigoModalidadCurso')
+            && str_contains($script, 'gestionAcademica')
+            && str_contains($controller, 'INNER JOIN Universitarios u ON p.CU = u.CU')
+            && str_contains($controller, '$shouldQuery && $selectedCareer !==')
+            && str_contains($controller, 'EST_AprobadoReprobadosAbandonosCarrera');
+    },
+    'uses the full available width for report content' => static function (): bool {
+        $styles = file_get_contents(__DIR__ . '/../web/css/portal.css');
+
+        return str_contains($styles, '#pagewidth')
+            && str_contains($styles, 'width: 100%;')
+            && str_contains($styles, 'max-width: none;')
+            && str_contains($styles, '.portal-content')
+            && !str_contains($styles, 'max-width: 820px')
+            && !str_contains($styles, 'min(980px, calc(100% - 24px))');
+    },
     'protects reports with an authenticated valid session' => static function (): bool {
         foreach ([
             ReportsController::class,
