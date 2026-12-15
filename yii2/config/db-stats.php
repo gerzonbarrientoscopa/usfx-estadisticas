@@ -20,6 +20,6 @@ return [
     'username' => is_string($username) ? $username : null,
     'password' => is_string($password) ? $password : null,
     'enableSchemaCache' => YII_ENV_PROD,
-    'enableQueryLogging' => false,
-    'enableParamLogging' => false,
+    'enableLogging' => false,
+    'enableProfiling' => false,
 ];

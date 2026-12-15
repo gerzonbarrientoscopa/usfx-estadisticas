@@ -96,6 +96,18 @@ $checks = [
         return count($rules) === 2
             && ($rules[0]['actions'] ?? null) === ['login', 'auth-callback', 'error'];
     },
+    'instantiates database connections with valid Yii2 properties and logging disabled' => static function (): bool {
+        foreach ([__DIR__ . '/../config/db.php', __DIR__ . '/../config/db-stats.php'] as $configPath) {
+            $connection = \Yii::createObject(require $configPath);
+            if (!$connection instanceof \yii\db\Connection
+                || $connection->enableLogging !== false
+                || $connection->enableProfiling !== false
+            ) {
+                return false;
+            }
+        }
+        return true;
+    },
 ];
 
 $failed = [];
