@@ -6,6 +6,7 @@ namespace app\controllers;
 
 use app\models\User;
 use app\components\LegacySsoRequest;
+use app\components\PortalNavigation;
 use Throwable;
 use Yii;
 use yii\filters\VerbFilter;
@@ -47,21 +48,21 @@ class SiteController extends PortalController
             return $this->redirect(['/site/login']);
         }
 
-        return $this->render('index');
+        $sectionId = PortalNavigation::resolveSection(
+            'site/index',
+            Yii::$app->request->get('section'),
+        );
+        $sectionLabel = $sectionId === 'inicio'
+            ? null
+            : PortalNavigation::sections()[$sectionId]['label'];
+
+        return $this->render('index', ['sectionLabel' => $sectionLabel]);
     }
 
     public function actionLinks(): string
     {
         return $this->render('links', [
-            'links' => [
-                ['label' => 'Administración Central', 'url' => 'https://usfx.info'],
-                ['label' => 'Vicerrectorado', 'url' => 'https://vicerrectorado.usfx.info'],
-                ['label' => 'Departamento de Servicios Académicos', 'url' => 'https://www.usfx.info/dsa/'],
-                ['label' => 'Instituto Nacional de Cancerología', 'url' => 'https://www.usfx.info/cancerologia/'],
-                ['label' => 'Extensión Universitaria', 'url' => 'https://www.usfx.info/extension/index.html'],
-                ['label' => 'Hospital Universitario', 'url' => 'https://hospitaluni.net'],
-                ['label' => 'PSCU — Proyecto Sucre Ciudad Universitaria', 'url' => 'https://www.pscu.edu.bo/'],
-            ],
+            'links' => PortalNavigation::legacyLinks(),
         ]);
     }
 

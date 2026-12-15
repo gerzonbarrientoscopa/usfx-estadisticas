@@ -8,9 +8,9 @@
 #header {
     box-sizing: border-box;
     position: relative;
-    min-height: 118px;
+    min-height: 0;
     height: auto;
-    padding: 0;
+    padding: 0 0 5px;
     background-position: left top;
 }
 
@@ -73,6 +73,11 @@
 
 #menu1 li a:hover {
     padding-left: 18px;
+}
+
+#menu1 li.active > a {
+    color: #813134;
+    background: #f3e8e9;
 }
 
 #mainco2,
@@ -211,17 +216,18 @@
 }
 
 #menu2 {
-    position: absolute;
-    right: 0;
-    bottom: 5px;
+    position: static;
     float: none;
-    width: auto;
-    margin: 0;
+    width: 100%;
+    margin: 4px 0 0;
+    padding: 0 4px;
 }
 
 #menu2 ul {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-start;
     gap: 4px;
     padding: 0;
     margin: 0;
@@ -229,18 +235,36 @@
 
 #menu2 li {
     display: block;
+    flex: 1 1 96px;
 }
 
 #menu2 a {
     float: none;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+}
+
+#menu2 a span {
+    display: block;
+    float: none;
+    padding: 5px 4px;
+    white-space: normal;
+}
+
+#menu2 .portal-logout-item {
+    flex: 0 0 100px;
 }
 
 .portal-logout {
     margin: 0;
+    width: 100%;
 }
 
 .portal-logout-button {
-    min-width: 100px;
+    width: 100%;
+    min-width: 0;
     border: 0;
     padding: 5px 10px;
     color: #fff;
@@ -282,7 +306,10 @@
     }
 
     #leftcol {
-        display: none;
+        display: block;
+        min-height: 0;
+        border-right: 0;
+        border-bottom: 1px solid #333;
     }
 
     #mainco2 {
@@ -291,14 +318,19 @@
     }
 
     #menu2 {
-        right: 8px;
+        right: auto;
+        padding: 0 4px;
     }
 
-    #menu2 a {
-        width: 76px;
+    #menu2 li {
+        flex: 1 1 calc(50% - 4px);
+    }
+
+    #menu2 .portal-logout-item {
+        flex: 1 1 100%;
     }
 
     .portal-logout-button {
-        min-width: 76px;
+        min-width: 0;
     }
 }

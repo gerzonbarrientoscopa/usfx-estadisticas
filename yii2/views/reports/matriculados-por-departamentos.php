@@ -10,11 +10,15 @@
 use yii\helpers\Html;
 
 $this->title = 'Matriculados por departamentos de Bolivia (A-6)';
+$formRoute = ['matriculados-por-departamentos'];
+if (Yii::$app->request->get('section') === 'mercosur') {
+    $formRoute['section'] = 'mercosur';
+}
 ?>
 <section class="portal-content">
     <h2><?= Html::encode($this->title) ?></h2>
 
-    <?= Html::beginForm(['matriculados-por-departamentos'], 'post', ['class' => 'portal-filter']) ?>
+    <?= Html::beginForm($formRoute, 'post', ['class' => 'portal-filter']) ?>
         <label for="career-select">Carrera:</label>
         <?= Html::dropDownList('carrera', $selectedValue, $careerOptions, [
             'id' => 'career-select',

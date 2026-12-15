@@ -8,9 +8,17 @@ declare(strict_types=1);
 use yii\helpers\Html;
 use yii\helpers\Url;
 use app\assets\AppAsset;
+use app\components\PortalNavigation;
 
 $authenticated = !Yii::$app->user->isGuest
     && Yii::$app->session->get('valido') === 'valido';
+$currentRoute = Yii::$app->controller->id . '/' . Yii::$app->controller->action->id;
+$sections = PortalNavigation::sections();
+$activeSectionId = PortalNavigation::resolveSection(
+    $currentRoute,
+    Yii::$app->request->get('section'),
+);
+$activeSection = $sections[$activeSectionId];
 AppAsset::register($this);
 $this->registerMetaTag(['charset' => Yii::$app->charset]);
 $this->registerMetaTag([
@@ -48,14 +56,17 @@ $this->registerLinkTag([
         <?php if ($authenticated): ?>
             <nav id="menu2" aria-label="Navegación principal">
                 <ul>
-                    <li><a href="<?= Html::encode(Url::to(['/site/index'])) ?>"><span>Inicio</span></a></li>
-                    <li><a href="<?= Html::encode(Url::to(['/site/links'])) ?>"><span>Enlaces</span></a></li>
-                    <li><a href="<?= Html::encode(Url::to(['/reports/titulados-carreras'])) ?>"><span>Titulados</span></a></li>
-                    <li><a href="<?= Html::encode(Url::to(['/reports/matriculados-por-departamentos'])) ?>"><span>Matrículas</span></a></li>
-                    <li><a href="<?= Html::encode(Url::to(['/reports/nuevos-facultad'])) ?>"><span>Nuevos</span></a></li>
-                    <li><a href="<?= Html::encode(Url::to(['/admissions/postulantes'])) ?>"><span>Admisión</span></a></li>
-                    <li><a href="<?= Html::encode(Url::to(['/graduation/titulados-por-modalidad'])) ?>"><span>Egresados</span></a></li>
-                    <li>
+                    <?php foreach ($sections as $sectionId => $section): ?>
+                        <?php $isActiveSection = $activeSectionId === $sectionId; ?>
+                        <li<?= $isActiveSection ? ' id="current"' : '' ?>>
+                            <?= Html::a(
+                                Html::tag('span', Html::encode($section['label'])),
+                                $section['topRoute'],
+                                $isActiveSection ? ['aria-current' => 'page'] : [],
+                            ) ?>
+                        </li>
+                    <?php endforeach; ?>
+                    <li class="portal-logout-item">
                         <?= Html::beginForm(['/site/logout'], 'post', ['class' => 'portal-logout']) ?>
                         <?= Html::submitButton('Salir', ['class' => 'portal-logout-button']) ?>
                         <?= Html::endForm() ?>
@@ -68,34 +79,19 @@ $this->registerLinkTag([
     <div class="portal-shell<?= $authenticated ? '' : ' portal-shell-guest' ?>">
         <?php if ($authenticated): ?>
             <aside id="leftcol" aria-label="Menú lateral">
-                <nav id="menu1" aria-label="Menú de inicio">
-                    <div id="menu1title">Menú Inicio</div>
+                <nav id="menu1" aria-label="Menú de <?= Html::encode($activeSection['label']) ?>">
+                    <div id="menu1title">Menú <?= Html::encode($activeSection['label']) ?></div>
                     <ul>
-                        <li><a href="<?= Html::encode(Url::to(['/site/index'])) ?>">Inicio</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/site/links'])) ?>">Enlaces de interés</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/reports/titulados-carreras'])) ?>">Evolución de títulos</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/reports/matriculados-por-departamentos'])) ?>">Matrícula por departamento</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/reports/nuevos-facultad'])) ?>">Nuevos por facultad</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/reports/nuevos-por-carrera'])) ?>">Nuevos por carrera</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/admissions/nuevos'])) ?>">Nuevos por carrera y gestión</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/admissions/postulantes'])) ?>">Postulantes</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/graduation/titulados-por-modalidad'])) ?>">Titulados por modalidad</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/graduation/egresados-titulados'])) ?>">Egresados y titulados</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/graduation/seguimiento-titulados'])) ?>">Seguimiento de titulados</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/mercosur/eficacia'])) ?>">Eficacia</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/mercosur/relacion-docente-estudiante'])) ?>">Relación docente-estudiante</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/mercosur/relacion-nuevos-titulados'])) ?>">Nuevos y titulados</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/mercosur/docentes-tiempo-completo'])) ?>">Docentes T.C.</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/mercosur/aprobados-materias'])) ?>">Aprobados por materia</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/enrollment/fiscal-particular'])) ?>">Matrícula fiscal/particular</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/enrollment/por-provincias'])) ?>">Matrícula por provincias</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/enrollment/matriculados-titulados'])) ?>">Matrícula y titulados</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/enrollment/regulares-carrera-sexo'])) ?>">Matrícula por sexo</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/course-reports/aprobados-reprobados'])) ?>">Aprobados y reprobados</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/course-reports/repitentes'])) ?>">Repitentes</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/course-reports/promedios'])) ?>">Promedios</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/programming/historico'])) ?>">Historial de programaciones</a></li>
-                        <li><a href="<?= Html::encode(Url::to(['/programming/matriciales'])) ?>">Programación por facultad</a></li>
+                        <?php foreach ($activeSection['items'] as $item): ?>
+                            <?php $isCurrentItem = $item['path'] === $currentRoute; ?>
+                            <li<?= $isCurrentItem ? ' class="active"' : '' ?>>
+                                <?= Html::a(
+                                    Html::encode($item['label']),
+                                    $item['url'],
+                                    $isCurrentItem ? ['aria-current' => 'page'] : [],
+                                ) ?>
+                            </li>
+                        <?php endforeach; ?>
                     </ul>
                 </nav>
             </aside>

@@ -1,0 +1,1 @@
+- [Enlaces heredados](legacy-links-policy.md) — conserva las etiquetas y los destinos HTTP originales de Enlaces; no los bloquees ni los cambies.

@@ -7,6 +7,7 @@ require __DIR__ . '/../vendor/yiisoft/yii2/Yii.php';
 require __DIR__ . '/../components/LegacySsoRequest.php';
 
 use app\components\LegacySsoRequest;
+use app\components\PortalNavigation;
 use app\components\ReportCsvExporter;
 use app\controllers\AdmissionsController;
 use app\controllers\CourseReportsController;
@@ -20,6 +21,128 @@ use app\controllers\SiteController;
 \Yii::setAlias('@app', dirname(__DIR__));
 
 $checks = [
+    'matches the eight legacy navigation groups and their 24 destinations' => static function (): bool {
+        $expected = [
+            'inicio' => ['Enlaces'],
+            'matriculas' => [
+                'Carrera',
+                'Por Departamentos',
+                'Por Provincias',
+                'Por Tipo Colegio',
+                'Matriculados Titulados',
+            ],
+            'programacion' => ['Historico Programaciones', 'Hist. Programaciones Facultad'],
+            'calificacion' => [
+                'Apr. Rep. Aban. Doc. Materia',
+                'Repitentes por Materia',
+                'Promedios',
+            ],
+            'nuevos' => ['Facultad', 'Carrera'],
+            'admision' => ['Matriculados'],
+            'titulados' => ['Egresados - Titulados', 'Por Modalidad de Egreso', 'Seguimiento'],
+            'mercosur' => [
+                'Eficacia',
+                'Relacion Docente/estudiante',
+                'Rel. Nuevos y Titulados',
+                'Rel. Docentes T.C y Titulados',
+                'Apr. Rep. Aban. Materia',
+                'Mat. Departamentos',
+                'Mat. Fiscal Particular',
+            ],
+        ];
+        $sections = PortalNavigation::sections();
+        if (array_keys($sections) !== array_keys($expected)) {
+            return false;
+        }
+
+        $controllers = [
+            'site' => SiteController::class,
+            'enrollment' => EnrollmentController::class,
+            'reports' => ReportsController::class,
+            'programming' => ProgrammingController::class,
+            'course-reports' => CourseReportsController::class,
+            'admissions' => AdmissionsController::class,
+            'graduation' => GraduationController::class,
+            'mercosur' => MercosurController::class,
+        ];
+        $views = [
+            'site/links' => 'site/links',
+            'enrollment/regulares-carrera-sexo' => 'enrollment/regulares-carrera-sexo',
+            'reports/matriculados-por-departamentos' => 'reports/matriculados-por-departamentos',
+            'enrollment/por-provincias' => 'enrollment/por-provincias',
+            'enrollment/fiscal-particular' => 'enrollment/fiscal-particular',
+            'enrollment/matriculados-titulados' => 'enrollment/matriculados-titulados',
+            'programming/historico' => 'programming/historico',
+            'programming/matriciales' => 'programming/matriciales',
+            'course-reports/aprobados-reprobados' => 'course-reports/aprobados-reprobados',
+            'course-reports/repitentes' => 'course-reports/repitentes',
+            'course-reports/promedios' => 'course-reports/promedios',
+            'reports/nuevos-facultad' => 'reports/nuevos-facultad',
+            'admissions/nuevos' => 'reports/nuevos',
+            'admissions/postulantes' => 'reports/postulantes',
+            'graduation/egresados-titulados' => 'reports/egresados-titulados',
+            'graduation/titulados-por-modalidad' => 'reports/titulados-por-modalidad',
+            'graduation/seguimiento-titulados' => 'reports/seguimiento-titulados',
+            'mercosur/eficacia' => 'mercosur/eficacia',
+            'mercosur/relacion-docente-estudiante' => 'mercosur/relacion-docente-estudiante',
+            'mercosur/relacion-nuevos-titulados' => 'mercosur/relacion-nuevos-titulados',
+            'mercosur/docentes-tiempo-completo' => 'mercosur/docentes-tiempo-completo',
+            'mercosur/aprobados-materias' => 'mercosur/aprobados-materias',
+        ];
+
+        $destinationCount = 0;
+        foreach ($expected as $sectionId => $labels) {
+            $items = $sections[$sectionId]['items'] ?? [];
+            if (array_column($items, 'label') !== $labels) {
+                return false;
+            }
+            $destinationCount += count($items);
+            foreach ($items as $item) {
+                $route = $item['path'];
+                [$controllerId, $actionId] = explode('/', $route, 2);
+                $actionName = 'action' . str_replace('-', '', ucwords($actionId, '-'));
+                $viewPath = dirname(__DIR__) . '/views/' . ($views[$route] ?? '') . '.php';
+                if (!isset($controllers[$controllerId])
+                    || !method_exists($controllers[$controllerId], $actionName)
+                    || !is_file($viewPath)
+                ) {
+                    return false;
+                }
+            }
+        }
+
+        return $destinationCount === 24;
+    },
+    'preserves every legacy link label and destination including HTTP' => static function (): bool {
+        return PortalNavigation::legacyLinks() === [
+            ['label' => 'Administración Central', 'url' => 'http://usfx.info'],
+            ['label' => 'Vicerrectorado', 'url' => 'http://vicerrectorado.usfx.info'],
+            [
+                'label' => 'Departamento de Planificación Académica',
+                'url' => 'http://200.87.9.35/academica',
+            ],
+            ['label' => 'Departamento de Títulos', 'url' => 'http://200.87.9.35/pagtitulos'],
+            ['label' => 'Departamento de Servicios Académicos', 'url' => 'http://www.usfx.info/dsa/'],
+            ['label' => 'Instituto Nacional de Cancerología', 'url' => 'http://www.usfx.info/cancerologia/'],
+            [
+                'label' => 'Extensión Universitaria',
+                'url' => 'http://www.usfx.info/extension/index.html',
+            ],
+            ['label' => 'Hospital Universitario', 'url' => 'http://hospitaluni.net'],
+            [
+                'label' => 'PSCU-Proyecto Sucre Ciudad Universitaria',
+                'url' => 'http://www.pscu.edu.bo/',
+            ],
+        ];
+    },
+    'resolves shared report routes to the selected menu section' => static function (): bool {
+        return PortalNavigation::resolveSection('reports/matriculados-por-departamentos') === 'matriculas'
+            && PortalNavigation::resolveSection(
+                'reports/matriculados-por-departamentos',
+                'mercosur',
+            ) === 'mercosur'
+            && PortalNavigation::resolveSection('site/index', 'invalid') === 'inicio';
+    },
     'accepts each supported legacy level' => static function (): bool {
         foreach ([3032, 4056, 5080, 6104] as $value) {
             if (!LegacySsoRequest::hasValidLevel((string) $value)) {
