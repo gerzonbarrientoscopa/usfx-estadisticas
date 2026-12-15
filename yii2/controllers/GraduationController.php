@@ -75,7 +75,7 @@ final class GraduationController extends PortalController
             }
         }
 
-        return $this->render('titulados-por-modalidad', [
+        return $this->render('@app/views/reports/titulados-por-modalidad', [
             'yearOptions' => $yearOptions,
             'selectedYear' => $selectedYear,
             'table' => $table,
@@ -164,7 +164,7 @@ final class GraduationController extends PortalController
             }
         }
 
-        return $this->render('egresados-titulados', [
+        return $this->render('@app/views/reports/egresados-titulados', [
             'rows' => $rows,
             'years' => $years,
             'totals' => $totals,
@@ -208,7 +208,7 @@ final class GraduationController extends PortalController
             throw new HttpException(503, 'El informe no está disponible temporalmente.', 0, $exception);
         }
 
-        return $this->render('seguimiento-titulados', [
+        return $this->render('@app/views/reports/seguimiento-titulados', [
             'yearOptions' => $yearOptions,
             'selectedYear' => $selectedYear,
             'rows' => $rows,

@@ -306,6 +306,21 @@ $checks = [
             && str_contains($view, 'for ($index = 1; $index <= 10; $index++)')
             && str_contains($view, 'foreach ($totals as $total)');
     },
+    'resolves all graduation actions to their existing report views' => static function (): bool {
+        $controller = file_get_contents(__DIR__ . '/../controllers/GraduationController.php');
+        if (!is_string($controller)) {
+            return false;
+        }
+
+        foreach (['titulados-por-modalidad', 'egresados-titulados', 'seguimiento-titulados'] as $view) {
+            if (!is_file(__DIR__ . '/../views/reports/' . $view . '.php')
+                || !str_contains($controller, "'@app/views/reports/" . $view . "'")
+            ) {
+                return false;
+            }
+        }
+        return true;
+    },
     'protects reports with an authenticated valid session' => static function (): bool {
         foreach ([
             ReportsController::class,
